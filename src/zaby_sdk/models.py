@@ -208,6 +208,7 @@ class Run(ResponseModel):
     active_turn: str | None = None
     sequence: int | None = None
     final_sequence: int | None = None
+    pending_approval: bool = False
     output: str | None = None
     usage: Usage | None = None
 
