@@ -211,3 +211,28 @@ with Zaby() as client:
 Published skill versions remain immutable. To attach the skill to an agent, use its
 ID in `Attachments(skills=[Attachment(id=skill.id, name=skill.name)])` and
 grant the key the separate `agents.attach` scope and attachment authority.
+
+## Knowledge
+
+Create a private knowledge base using a key with `knowledge.create`,
+`knowledge.read` and `knowledge.write`. Named resource management and agent
+attachment grants follow the same issuer policy as skills.
+
+```python
+from zaby_sdk import KnowledgeConfig, Zaby
+
+with Zaby() as client:
+    base = client.knowledge.create(KnowledgeConfig(name="Support policy"))
+    base = client.knowledge.status(base.id, "ACTIVE", expected_revision=base.revision)
+    upload = client.knowledge.upload(
+        base.id, "policy.md", b"# Support policy\nResolve requests within ten days."
+    )
+    run = client.knowledge.ingestion(base.id, upload.ingestion.id)
+    if run.status == "SUCCEEDED":
+        for result in client.knowledge.search(base.id, "requests").results:
+            print(result.excerpt, result.citation_label)
+```
+
+Ingestion can continue after an upload completes. Use the returned run ID to
+observe readiness, retry failed ingestions, and read the current document,
+chunks, citations and preview. Manual and upload sources are supported.
