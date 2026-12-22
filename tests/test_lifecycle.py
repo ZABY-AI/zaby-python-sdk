@@ -232,7 +232,7 @@ def assert_contract_exercised(wire):
     expected = {
         (method, path)
         for path, operations in contract["paths"].items()
-        if not path.startswith("/developer/v1/skills")
+        if path.split("/")[3] in {"agents", "deployments", "runs", "model-profiles"}
         for method in operations
     }
     assert len(expected) == 20

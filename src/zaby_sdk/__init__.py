@@ -5,6 +5,17 @@ from importlib.metadata import version
 from importlib.resources import files
 
 from .client import AsyncZaby, Zaby
+from .knowledge import (
+    KnowledgeBase,
+    KnowledgeConfig,
+    KnowledgeDocument,
+    KnowledgeDocuments,
+    KnowledgeEvidence,
+    KnowledgeIngestion,
+    KnowledgeSearchResult,
+    KnowledgeSource,
+    KnowledgeUpload,
+)
 from .models import (
     Agent,
     AgentConfig,
@@ -84,6 +95,15 @@ __all__ = [
     "Deployment",
     "ExecutionConfig",
     "FieldMigration",
+    "KnowledgeBase",
+    "KnowledgeConfig",
+    "KnowledgeDocument",
+    "KnowledgeDocuments",
+    "KnowledgeEvidence",
+    "KnowledgeIngestion",
+    "KnowledgeSearchResult",
+    "KnowledgeSource",
+    "KnowledgeUpload",
     "ModelProfile",
     "Page",
     "Pause",
