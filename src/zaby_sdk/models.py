@@ -40,12 +40,21 @@ class Attachment(RequestModel):
     name: str = Field(min_length=1, max_length=180)
 
 
+class BaseAttachment(Attachment):
+    """Named Base with read or record-edit authority and exact table/field selections."""
+
+    access: Literal["READ", "EDIT"] = "READ"
+    table_ids: list[UUID] | None = None
+    field_ids: list[UUID] | None = None
+
+
 class Attachments(RequestModel):
     """Machine-qualified selections. An explicit empty list removes a family."""
 
     skills: list[Attachment] | None = None
     knowledge: list[Attachment] | None = None
     mcp: list[Attachment] | None = None
+    bases: list[BaseAttachment] | None = None
 
 
 class AgentConfig(RequestModel):

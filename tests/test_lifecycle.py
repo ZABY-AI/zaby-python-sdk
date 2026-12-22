@@ -387,3 +387,34 @@ def test_async_lifecycle_all_20_operations():
         assert_contract_exercised(wire)
 
     asyncio.run(scenario())
+
+
+def test_native_base_attachment_serialization():
+    from zaby_sdk import BaseAttachment
+
+    base, table, field = uuid4(), uuid4(), uuid4()
+    config = AgentConfig(
+        name="Records",
+        attachments=Attachments(
+            bases=[
+                BaseAttachment(
+                    id=base,
+                    name="Records",
+                    access="EDIT",
+                    table_ids=[table],
+                    field_ids=[field],
+                )
+            ]
+        ),
+    )
+    assert config.draft_payload(creating=True)["metadata"]["desktop_attachments"] == {
+        "bases": [
+            {
+                "id": str(base),
+                "name": "Records",
+                "access": "EDIT",
+                "table_ids": [str(table)],
+                "field_ids": [str(field)],
+            }
+        ]
+    }
