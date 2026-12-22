@@ -115,6 +115,45 @@ class KnowledgeEvidence(ResponseModel):
     score: float
 
 
+class KnowledgeChunk(ResponseModel):
+    id: str
+    ordinal: int
+    excerpt: str
+    token_count: int
+    section_path: list[str]
+    revision: int
+    citation_ids: list[str]
+
+
+class KnowledgeChunkPage(ResponseModel):
+    chunks: list[KnowledgeChunk]
+    next_cursor: str | None = None
+    available: bool
+
+
+class KnowledgeCitation(ResponseModel):
+    id: str
+    chunk_id: str
+    label: str
+    excerpt: str
+    evidence_type: str
+    source_start: int
+    source_end: int
+
+
+class KnowledgeCitationPage(ResponseModel):
+    citations: list[KnowledgeCitation]
+    next_cursor: str | None = None
+    available: bool
+
+
+class KnowledgePreview(ResponseModel):
+    status: str
+    text: str | None = None
+    truncated: bool | None = None
+    notice: str | None = None
+
+
 class KnowledgeCoverage(ResponseModel):
     complete: bool
     warnings: list[str] = Field(default_factory=list)
@@ -359,6 +398,48 @@ class Knowledge:
             KnowledgeDocumentResult,
         )
         return result.document
+
+    def chunks(
+        self,
+        base_id: ID,
+        document_id: ID,
+        *,
+        cursor: str | None = None,
+        limit: int = 50,
+    ) -> KnowledgeChunkPage:
+        return self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/documents/{_id(document_id)}/chunks",
+                cursor=cursor,
+                limit=limit,
+            ),
+            KnowledgeChunkPage,
+        )
+
+    def citations(
+        self,
+        base_id: ID,
+        document_id: ID,
+        *,
+        cursor: str | None = None,
+        limit: int = 50,
+    ) -> KnowledgeCitationPage:
+        return self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/documents/{_id(document_id)}/citations",
+                cursor=cursor,
+                limit=limit,
+            ),
+            KnowledgeCitationPage,
+        )
+
+    def preview(self, base_id: ID, document_id: ID) -> KnowledgePreview:
+        return self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/documents/{_id(document_id)}/preview"
+            ),
+            KnowledgePreview,
+        )
 
     def ingestions(
         self,
@@ -664,6 +745,48 @@ class AsyncKnowledge:
             KnowledgeDocumentResult,
         )
         return result.document
+
+    async def chunks(
+        self,
+        base_id: ID,
+        document_id: ID,
+        *,
+        cursor: str | None = None,
+        limit: int = 50,
+    ) -> KnowledgeChunkPage:
+        return await self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/documents/{_id(document_id)}/chunks",
+                cursor=cursor,
+                limit=limit,
+            ),
+            KnowledgeChunkPage,
+        )
+
+    async def citations(
+        self,
+        base_id: ID,
+        document_id: ID,
+        *,
+        cursor: str | None = None,
+        limit: int = 50,
+    ) -> KnowledgeCitationPage:
+        return await self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/documents/{_id(document_id)}/citations",
+                cursor=cursor,
+                limit=limit,
+            ),
+            KnowledgeCitationPage,
+        )
+
+    async def preview(self, base_id: ID, document_id: ID) -> KnowledgePreview:
+        return await self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/documents/{_id(document_id)}/preview"
+            ),
+            KnowledgePreview,
+        )
 
     async def ingestions(
         self,
