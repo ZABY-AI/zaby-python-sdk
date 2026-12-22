@@ -44,7 +44,11 @@ with Zaby() as client:
         installation.id, expected_revision=installation.revision
     )
     assert archived.status == "archived"
-    resumed = client.mcp.resume(installation.id, expected_revision=archived.revision)
+    client.mcp.discover(installation.id, expected_revision=archived.revision)
+    rediscovered = client.mcp.get(installation.id)
+    resumed = client.mcp.resume(
+        installation.id, expected_revision=rediscovered.revision
+    )
     assert resumed.status == "active"
     deleted = client.mcp.delete(installation.id, expected_revision=resumed.revision)
     assert deleted.status == "deleted"
