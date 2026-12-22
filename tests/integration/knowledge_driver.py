@@ -17,7 +17,8 @@ with Zaby() as client:
     )
     base = client.knowledge.status(base.id, "ACTIVE", expected_revision=base.revision)
     assert any(item.id == base.id for item in client.knowledge.list().items)
-    content = b"# Expense policy\n\nQuokka expenses are reimbursed within ten days.\n"
+    marker = "ZABY_KNOWLEDGE_" + uuid4().hex[:12]
+    content = f"# Expense policy\n\nQuokka expenses are reimbursed within ten days. The Quokka reimbursement code is {marker}.\n".encode()
     upload_key = uuid4()
     completed = client.knowledge.upload(
         base.id, "policy.md", content, idempotency_key=upload_key
@@ -40,11 +41,17 @@ with Zaby() as client:
         item for item in result.results if item.document_id == completed.document.id
     )
     assert "Quokka" in evidence.excerpt and evidence.citation_label
+    assert client.knowledge.chunks(base.id, completed.document.id).chunks
+    assert client.knowledge.citations(base.id, completed.document.id).citations
+    assert marker in (
+        client.knowledge.preview(base.id, completed.document.id).text or ""
+    )
     print(
         json.dumps(
             {
                 "knowledge_base_id": str(base.id),
                 "document_id": str(completed.document.id),
+                "marker": marker,
             }
         )
     )
