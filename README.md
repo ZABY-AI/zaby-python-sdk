@@ -1,21 +1,134 @@
 # Zaby Python SDK
 
-Python SDK for developers building applications with the Zaby platform.
+Python SDK for creating, configuring, testing, publishing, deploying and invoking
+agents on Zaby. Requires Python 3.11 or newer.
 
-The package is in initial development. Client interfaces and supported platform
-capabilities will be defined as the SDK evolves.
+## Configure a client
+
+Create a human-issued workspace API key with the scopes you need. To create and
+manage an agent, grant `agents.create`, `agents.read`, `agents.write`,
+`agents.test`, `agents.publish`, `agents.deploy` and `agents.invoke`.
+Additional status and run-control operations require their corresponding scopes.
+Skill and knowledge selections require `agents.attach` and the issuer's named
+resource grants.
+
+Set `ZABY_API_KEY`, `ZABY_API_URL` (the API origin) and `ZABY_WORKSPACE_ID`,
+or pass the settings explicitly to either client. Keep credentials server-side.
+Remote origins use HTTPS by default; a trusted development origin can be explicitly
+allowed with `allow_insecure=True`. Loopback HTTP is supported for local development.
+
+```python
+from zaby_sdk import AgentConfig, ExecutionConfig, Zaby
+
+with Zaby() as client:
+    agent = client.agents.create(
+        AgentConfig(
+            name="Customer Support",
+            instructions="Help customers resolve their questions.",
+            execution=ExecutionConfig(model_profile="gpa-text"),
+        )
+    )
+    validation = client.agents.validate(agent.id, expected_revision=agent.revision)
+    validation.raise_for_errors()
+
+    test = client.agents.test(
+        agent.id, input="How can I contact support?", expected_revision=agent.revision
+    ).wait()
+    test.raise_for_failure()
+    version = client.agents.publish(agent.id, expected_revision=agent.revision)
+    deployment = client.deployments.create(
+        agent.id,
+        version=version.version,
+        environment="production",
+        expected_revision=version.agent_revision,
+    )
+    result = client.runs.create(deployment.id, input="Where is my order?").wait()
+    result.raise_for_failure()
+    print(result.text, result.usage)
+```
+
+The deployment uses an exact immutable version. If the server is starting a
+worker, bounded automatic retries reuse the same request key. If retries are
+exhausted, an API or transport error exposes `request_key` for retrying the same
+operation with `idempotency_key=error.request_key`. Keep the other arguments
+unchanged.
+
+Attached skills and knowledge bases can be configured through `Attachments` and
+`Attachment` or via `client.agents.attach()`. Attachments are selected by exact
+resource UUID. Replace the example attachment UUID with the ID of a resource granted to your key.
+Other capability families become available after their separate
+runtime authorization and provider qualification.
+
+```python
+from zaby_sdk import Attachment, Attachments, Zaby
+
+with Zaby() as client:
+    agent = client.agents.get_by_slug("customer-support")
+    updated = client.agents.attach(
+        agent.id,
+        Attachments(
+            skills=[
+                Attachment(id="00000000-0000-0000-0000-000000000001", name="Procedure")
+            ]
+        ),
+        expected_revision=agent.revision,
+    )
+```
+
+Use the last observed agent revision for mutations. Published versions are
+immutable. A paused or failed run is still observable through `runs.get()` and
+`runs.events()`.
+
+## Asynchronous and OpenAI-compatible calls
+
+```python
+import asyncio
+
+from zaby_sdk import AsyncZaby
+
+
+async def main():
+    async with AsyncZaby() as client:
+        results = await client.agents.list()
+        print(results.items)
+
+
+asyncio.run(main())
+```
+
+Existing deployed-agent models support stateless chat and text streaming via the
+OpenAI-compatible routes, including when only an invocation key is available.
+
+```python
+with Zaby() as client:
+    answer = client.chat.create("agent:customer-support", "Hello!")
+    print(answer.text)
+    with client.chat.stream("agent:customer-support", "Tell me more.") as chunks:
+        for chunk in chunks:
+            print(chunk.text, end="", flush=True)
+```
+
+For environment-specific native execution, use `deployments` and `runs`. The
+`agents.invoke(..., environment=...)` convenience method also needs `agents.read`
+to resolve the target; an invocation-only key can use `runs.create(deployment_id, ...)`.
+The `wait(timeout=...)` timeout bounds polling and retry delays. Async I/O also
+enforces an absolute request deadline. Sync HTTP uses HTTPX phase timeouts and
+can return control after the observation deadline if an in-flight response is
+slow; the handle retains any result it observed.
+Native lifecycle events are cursor-paginated. The `AsyncZaby` client also supports
+`async with client.chat.stream(...)` and asynchronous iteration.
 
 ## Local development
 
-Requires Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
-
 ```bash
 uv sync --locked
-uv run --locked python -c "import zaby_sdk; print(zaby_sdk.__version__)"
 uv run --locked ruff check .
 uv run --locked ruff format --check .
+uv run --locked pyright --pythonpath .venv/bin/python src/zaby_sdk
+uv run --locked pytest
 uv build
 ```
 
-The distribution is named `zaby-python-sdk` and the Python import is
-`zaby_sdk`. The source lives in `src/zaby_sdk`.
+The distribution is `zaby-python-sdk`; the Python import is `zaby_sdk`. The
+package includes the curated P0 developer OpenAPI contract used to test both
+clients.
