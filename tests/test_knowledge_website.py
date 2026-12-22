@@ -150,13 +150,14 @@ def test_github_repository_selection_and_reconfiguration():
     assert requests[1][1].endswith(f"/sources/{SOURCE}/github")
     assert requests[1][2]["config"] == config.model_dump()
 
-
     async def check_async():
         async with AsyncZaby(
             api_key="secret",
             workspace_id=WORKSPACE,
             base_url="https://example.com",
-            http_client=httpx.AsyncClient(transport=httpx.MockTransport(github_handler)),
+            http_client=httpx.AsyncClient(
+                transport=httpx.MockTransport(github_handler)
+            ),
         ) as client:
             result = await client.knowledge.create_github_source(
                 BASE, "Docs", config, expected_revision=1
