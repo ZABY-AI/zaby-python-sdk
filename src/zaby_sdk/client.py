@@ -23,6 +23,7 @@ from .resources import (
     Runs,
     _Requests,
 )
+from .skills import AsyncSkills, Skills
 from .tables import AsyncTables, Tables
 from .tables.requests import _TableRequests
 
@@ -116,6 +117,7 @@ class Zaby:
             origin, key, max_retries, timeout, client=http_client
         )
         requests = _Requests(self.workspace_id)
+        self.skills = Skills(self._transport, requests)
         self.tables = Tables(
             self._transport, _TableRequests(requests, self.organization_id)
         )
@@ -169,6 +171,7 @@ class AsyncZaby:
             origin, key, max_retries, timeout, client=http_client
         )
         requests = _Requests(self.workspace_id)
+        self.skills = AsyncSkills(self._transport, requests)
         self.tables = AsyncTables(
             self._transport, _TableRequests(requests, self.organization_id)
         )

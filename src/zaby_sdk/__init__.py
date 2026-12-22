@@ -28,6 +28,15 @@ from .models import (
     ValidationResult,
 )
 from .resources import AsyncRunHandle, RunHandle
+from .skills import (
+    Skill,
+    SkillConfig,
+    SkillFile,
+    SkillFileInput,
+    SkillFiles,
+    SkillValidation,
+    SkillVersion,
+)
 from .tables.models import (
     BulkExport,
     BulkImport,
@@ -85,6 +94,13 @@ __all__ = [
     "RunEvent",
     "RunEventPage",
     "RunHandle",
+    "Skill",
+    "SkillConfig",
+    "SkillFile",
+    "SkillFileInput",
+    "SkillFiles",
+    "SkillValidation",
+    "SkillVersion",
     "Steer",
     "Table",
     "TableAttachment",
