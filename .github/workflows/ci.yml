@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.9.28"
+      - run: uv sync --locked --python ${{ matrix.python-version }}
+      - run: uv run --locked --python ${{ matrix.python-version }} ruff check .
+      - run: uv run --locked --python ${{ matrix.python-version }} ruff format --check .
+      - run: uv run --locked --python ${{ matrix.python-version }} python -c "import zaby_sdk; print(zaby_sdk.__version__)"
+      - run: uv build --python ${{ matrix.python-version }}
