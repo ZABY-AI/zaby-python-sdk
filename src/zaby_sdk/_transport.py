@@ -46,10 +46,15 @@ class Request:
     headers: dict[str, str] = field(default_factory=dict)
     request_key: str | None = None
     deadline: float | None = None
+    content: bytes | None = None
 
     @property
     def replayable(self) -> bool:
         return self.method == "GET" or self.request_key is not None
+
+
+class EmptyResponse(BaseModel):
+    pass
 
 
 def retry_after(response: httpx.Response) -> float | None:
@@ -132,6 +137,8 @@ class _Transport:
         }
         if request.body is not None:
             options["json"] = request.body
+        if request.content is not None:
+            options["content"] = request.content
         return options
 
     def error(self, response: httpx.Response, request: Request) -> APIError:
@@ -151,6 +158,8 @@ class _Transport:
     def parse(self, response: httpx.Response, request: Request, model: type[T]) -> T:
         if not response.is_success:
             raise self.error(response, request)
+        if response.status_code == 204 and model is EmptyResponse:
+            return parse_model(model, {}, request_key=request.request_key)
         try:
             payload = response.json()
         except ValueError:
@@ -198,7 +207,7 @@ class SyncTransport(_Transport):
         self.client = client if client is not None else httpx.Client()
         self._owned = client is None
 
-    def request(self, request: Request, model: type[T]) -> T:
+    def _send(self, request: Request) -> tuple[httpx.Response, Request]:
         request = self.bounded(request)
         for attempt in range(self.max_retries + 1):
             try:
@@ -218,8 +227,18 @@ class SyncTransport(_Transport):
                 response.close()
                 time.sleep(delay)
                 continue
-            return self.parse(response, request, model)
+            return response, request
         raise AssertionError("unreachable retry state")
+
+    def request(self, request: Request, model: type[T]) -> T:
+        response, request = self._send(request)
+        return self.parse(response, request, model)
+
+    def download(self, request: Request) -> bytes:
+        response, request = self._send(request)
+        if not response.is_success:
+            raise self.error(response, request)
+        return response.content
 
     def close(self) -> None:
         if self._owned:
@@ -232,7 +251,7 @@ class AsyncTransport(_Transport):
         self.client = client if client is not None else httpx.AsyncClient()
         self._owned = client is None
 
-    async def request(self, request: Request, model: type[T]) -> T:
+    async def _send(self, request: Request) -> tuple[httpx.Response, Request]:
         request = self.bounded(request)
         for attempt in range(self.max_retries + 1):
             try:
@@ -253,8 +272,18 @@ class AsyncTransport(_Transport):
                 await response.aclose()
                 await asyncio.sleep(delay)
                 continue
-            return self.parse(response, request, model)
+            return response, request
         raise AssertionError("unreachable retry state")
+
+    async def request(self, request: Request, model: type[T]) -> T:
+        response, request = await self._send(request)
+        return self.parse(response, request, model)
+
+    async def download(self, request: Request) -> bytes:
+        response, request = await self._send(request)
+        if not response.is_success:
+            raise self.error(response, request)
+        return response.content
 
     async def close(self) -> None:
         if self._owned:

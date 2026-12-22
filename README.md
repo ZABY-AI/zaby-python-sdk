@@ -132,3 +132,42 @@ uv build
 The distribution is `zaby-python-sdk`; the Python import is `zaby_sdk`. The
 package includes the curated P0 developer OpenAPI contract used to test both
 clients.
+
+## Workspace tables
+
+Use a workspace API key with `tables.read`, `tables.write` and
+`tables.schema.manage`, and set `ZABY_ORGANIZATION_ID` or pass
+`organization_id` to the client. Bulk import and export require their dedicated
+`tables.import` and `tables.export` scopes. These methods require the P1 table API.
+
+```python
+from zaby_sdk import TableFieldInput, ViewConfig, ViewFilter, Zaby
+
+with Zaby() as client:
+    table = client.tables.create(
+        name="Tickets",
+        slug="tickets",
+        fields=[TableFieldInput(name="Title", field_type="text", required=True)],
+    )
+    title = table.fields[0].id
+    row = client.tables.rows.create(table.id, {title: "New request"})
+    row = client.tables.rows.update(
+        table.id, row.id, {title: "Reviewed"}, expected_version=row.version
+    )
+    view = client.tables.views.create(
+        table.id,
+        ViewConfig(name="Reviewed", filter=ViewFilter(field_id=title, op="eq", value="Reviewed")),
+    )
+    print(client.tables.views.rows(table.id, view.id, view_version=view.version).rows)
+```
+
+Table fields and rows are addressed by their UUIDs. Use current schema and row
+versions for edits. For an authorized table assigned to a Base, retrieve
+`client.tables.base_context(table.id)` and supply its current `generation` as
+`base_generation` for writes. Private Base access follows server policy.
+
+`client.tables.bulk` manages staged uploads, imports, exports, job status and
+result downloads. `client.tables.attachments` reserves, uploads, commits,
+attaches, lists and downloads verified files. Upload the exact declared bytes and
+SHA-256 digest, and supply the declared MIME type to attachment `put_upload`.
+The asynchronous client exposes the same methods.
