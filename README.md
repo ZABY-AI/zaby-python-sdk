@@ -325,11 +325,14 @@ when retrying a pending worker admission. Credentialed MCP selection and
 approval-bound writes are separate from the currently qualified no-auth path.
 
 ```python
-draft = client.agents.get(agent.id)
-test = client.agents.test(agent.id, expected_revision=draft.revision, input="Look up value 7.")
-print(test.wait().output)
-deployment = client.agents.get(agent.id).deployment_id
-assert deployment is not None
-run = client.runs.create(deployment, input="Look up value 7.")
-print(run.wait().output)
+with Zaby() as client:
+    draft = client.agents.get(agent.id)
+    test = client.agents.test(
+        agent.id, expected_revision=draft.revision, input="Look up value 7."
+    )
+    print(test.wait().output)
+    deployment = client.agents.get(agent.id).deployment_id
+    assert deployment is not None
+    run = client.runs.create(deployment, input="Look up value 7.")
+    print(run.wait().output)
 ```
