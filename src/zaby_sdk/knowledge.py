@@ -28,11 +28,24 @@ class KnowledgePermissions(ResponseModel):
     manage: bool
 
 
+class KnowledgeCrawlRun(ResponseModel):
+    id: UUID
+    source_id: UUID
+    status: Literal["PENDING", "RUNNING", "SUCCEEDED", "FAILED"]
+    discovered: int = 0
+    accepted: int = 0
+    excluded: int = 0
+    indexed: int = 0
+    failed: int = 0
+    error_message: str | None = None
+
+
 class KnowledgeSource(ResponseModel):
     id: UUID
     connector_type: str
     display_name: str
     status: str
+    last_crawl_run: KnowledgeCrawlRun | None = None
 
 
 class KnowledgeBase(ResponseModel):
@@ -43,6 +56,8 @@ class KnowledgeBase(ResponseModel):
     revision: int
     effective_permissions: KnowledgePermissions
     sources: list[KnowledgeSource] = Field(default_factory=list)
+    source: KnowledgeSource | None = None
+    crawl_run: KnowledgeCrawlRun | None = None
 
 
 class KnowledgeSources(ResponseModel):
@@ -255,7 +270,8 @@ class Knowledge:
         display_name: str,
         *,
         expected_revision: int,
-        connector: Literal["UPLOAD", "MANUAL"] = "UPLOAD",
+        connector: Literal["UPLOAD", "MANUAL", "WEB"] = "UPLOAD",
+        root_url: str | None = None,
         idempotency_key: ID | None = None,
     ) -> KnowledgeBase:
         return self._transport.request(
@@ -266,10 +282,65 @@ class Knowledge:
                     "display_name": display_name,
                     "connector_type": connector,
                     "expected_revision": expected_revision,
+                    "config": {"root_url": root_url} if root_url else {},
                 },
                 idempotency_key,
             ),
             KnowledgeBase,
+        )
+
+    def configure_website(
+        self,
+        base_id: ID,
+        source_id: ID,
+        root_url: str,
+        *,
+        expected_revision: int,
+        include_patterns: list[str] | None = None,
+        exclude_patterns: list[str] | None = None,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        return self._transport.request(
+            self._requests.mutate(
+                "PATCH",
+                _base(base_id) + f"/sources/{_id(source_id)}/crawl",
+                {
+                    "expected_revision": expected_revision,
+                    "root_url": root_url,
+                    "sync_mode": "MANUAL",
+                    "include_patterns": include_patterns or [],
+                    "exclude_patterns": exclude_patterns or [],
+                },
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    def sync_source(
+        self,
+        base_id: ID,
+        source_id: ID,
+        *,
+        expected_revision: int,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        """Queue website sync. Observe the exact crawl through crawl_run() and ingestion separately."""
+        return self._transport.request(
+            self._requests.mutate(
+                "POST",
+                _base(base_id) + f"/sources/{_id(source_id)}/sync",
+                {"expected_revision": expected_revision},
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    def crawl_run(self, base_id: ID, source_id: ID, run_id: ID) -> KnowledgeCrawlRun:
+        return self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/sources/{_id(source_id)}/crawl-runs/{_id(run_id)}"
+            ),
+            KnowledgeCrawlRun,
         )
 
     def archive_source(
@@ -600,7 +671,8 @@ class AsyncKnowledge:
         display_name: str,
         *,
         expected_revision: int,
-        connector: Literal["UPLOAD", "MANUAL"] = "UPLOAD",
+        connector: Literal["UPLOAD", "MANUAL", "WEB"] = "UPLOAD",
+        root_url: str | None = None,
         idempotency_key: ID | None = None,
     ) -> KnowledgeBase:
         return await self._transport.request(
@@ -611,10 +683,67 @@ class AsyncKnowledge:
                     "display_name": display_name,
                     "connector_type": connector,
                     "expected_revision": expected_revision,
+                    "config": {"root_url": root_url} if root_url else {},
                 },
                 idempotency_key,
             ),
             KnowledgeBase,
+        )
+
+    async def configure_website(
+        self,
+        base_id: ID,
+        source_id: ID,
+        root_url: str,
+        *,
+        expected_revision: int,
+        include_patterns: list[str] | None = None,
+        exclude_patterns: list[str] | None = None,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        return await self._transport.request(
+            self._requests.mutate(
+                "PATCH",
+                _base(base_id) + f"/sources/{_id(source_id)}/crawl",
+                {
+                    "expected_revision": expected_revision,
+                    "root_url": root_url,
+                    "sync_mode": "MANUAL",
+                    "include_patterns": include_patterns or [],
+                    "exclude_patterns": exclude_patterns or [],
+                },
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    async def sync_source(
+        self,
+        base_id: ID,
+        source_id: ID,
+        *,
+        expected_revision: int,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        """Queue website sync. Observe the exact crawl through crawl_run() and ingestion separately."""
+        return await self._transport.request(
+            self._requests.mutate(
+                "POST",
+                _base(base_id) + f"/sources/{_id(source_id)}/sync",
+                {"expected_revision": expected_revision},
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    async def crawl_run(
+        self, base_id: ID, source_id: ID, run_id: ID
+    ) -> KnowledgeCrawlRun:
+        return await self._transport.request(
+            self._requests.get(
+                _base(base_id) + f"/sources/{_id(source_id)}/crawl-runs/{_id(run_id)}"
+            ),
+            KnowledgeCrawlRun,
         )
 
     async def archive_source(

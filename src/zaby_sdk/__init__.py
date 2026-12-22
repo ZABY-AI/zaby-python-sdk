@@ -8,6 +8,7 @@ from .client import AsyncZaby, Zaby
 from .knowledge import (
     KnowledgeBase,
     KnowledgeConfig,
+    KnowledgeCrawlRun,
     KnowledgeDocument,
     KnowledgeDocuments,
     KnowledgeEvidence,
@@ -107,6 +108,7 @@ __all__ = [
     "FieldMigration",
     "KnowledgeBase",
     "KnowledgeConfig",
+    "KnowledgeCrawlRun",
     "KnowledgeDocument",
     "KnowledgeDocuments",
     "KnowledgeEvidence",

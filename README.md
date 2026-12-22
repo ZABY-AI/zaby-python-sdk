@@ -237,6 +237,29 @@ Ingestion can continue after an upload completes. Use the returned run ID to
 observe readiness, retry failed ingestions, and read the current document,
 chunks, citations and preview. Manual and upload sources are supported.
 
+With the additional `knowledge.sync` scope, a key can create, configure and
+manually synchronize a public HTTPS website source:
+
+```python
+created = client.knowledge.create_source(
+    base.id,
+    "Documentation",
+    connector="WEB",
+    root_url="https://docs.example.com",
+    expected_revision=base.revision,
+)
+source = created.source
+assert source is not None
+queued = client.knowledge.sync_source(
+    base.id,
+    source.id,
+    expected_revision=created.revision,
+)
+print(queued.crawl_run)
+```
+
+Inspect the exact returned run using `client.knowledge.crawl_run(base.id, source.id, queued.crawl_run.id)`. The source list also reports the latest run. Observe ingestion readiness before using cited search results.
+
 ## MCP installations
 
 With `mcp.register`, `mcp.view` and `mcp.manage`, a workspace key can register
