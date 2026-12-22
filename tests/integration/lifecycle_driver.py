@@ -6,7 +6,7 @@ import json
 import os
 from urllib.parse import urlsplit
 
-from zaby_sdk import AgentConfig, AsyncZaby, Zaby
+from zaby_sdk import AgentConfig, AsyncZaby, Attachments, Zaby
 from zaby_sdk.exceptions import APIError
 
 
@@ -23,6 +23,11 @@ async def dispatch(client, request):
     body.pop("workspace_id", None)
     key = body.pop("request_key", None)
     revision = body.pop("expected_revision", None)
+    if "metadata" in body:
+        selections = body["metadata"].get("desktop_attachments")
+        if selections and "bases" in selections:
+            body["attachments"] = Attachments.model_validate(selections)
+            body["metadata"].pop("desktop_attachments")
     if parts == ["agents"] and method == "POST":
         return 201, await resolved(
             client.agents.create(AgentConfig.model_validate(body), idempotency_key=key)
