@@ -346,17 +346,19 @@ class Knowledge:
         base_id: ID,
         document_id: ID,
         status: Literal["READY", "EXCLUDED", "ARCHIVED"],
+        *,
+        idempotency_key: ID | None = None,
     ) -> KnowledgeDocument:
-        return self._transport.request(
-            Request(
+        result = self._transport.request(
+            self._requests.mutate(
                 "POST",
-                "/developer/v1"
-                + _base(base_id)
-                + f"/documents/{_id(document_id)}/status",
-                body={"workspace_id": self._requests.workspace_id, "status": status},
+                _base(base_id) + f"/documents/{_id(document_id)}/status",
+                {"status": status},
+                idempotency_key,
             ),
             KnowledgeDocumentResult,
-        ).document
+        )
+        return result.document
 
     def ingestions(
         self,
@@ -649,22 +651,19 @@ class AsyncKnowledge:
         base_id: ID,
         document_id: ID,
         status: Literal["READY", "EXCLUDED", "ARCHIVED"],
+        *,
+        idempotency_key: ID | None = None,
     ) -> KnowledgeDocument:
-        return (
-            await self._transport.request(
-                Request(
-                    "POST",
-                    "/developer/v1"
-                    + _base(base_id)
-                    + f"/documents/{_id(document_id)}/status",
-                    body={
-                        "workspace_id": self._requests.workspace_id,
-                        "status": status,
-                    },
-                ),
-                KnowledgeDocumentResult,
-            )
-        ).document
+        result = await self._transport.request(
+            self._requests.mutate(
+                "POST",
+                _base(base_id) + f"/documents/{_id(document_id)}/status",
+                {"status": status},
+                idempotency_key,
+            ),
+            KnowledgeDocumentResult,
+        )
+        return result.document
 
     async def ingestions(
         self,
