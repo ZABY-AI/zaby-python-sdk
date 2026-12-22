@@ -149,3 +149,23 @@ def test_github_repository_selection_and_reconfiguration():
     assert requests[1][0] == "PATCH"
     assert requests[1][1].endswith(f"/sources/{SOURCE}/github")
     assert requests[1][2]["config"] == config.model_dump()
+
+
+    async def check_async():
+        async with AsyncZaby(
+            api_key="secret",
+            workspace_id=WORKSPACE,
+            base_url="https://example.com",
+            http_client=httpx.AsyncClient(transport=httpx.MockTransport(github_handler)),
+        ) as client:
+            result = await client.knowledge.create_github_source(
+                BASE, "Docs", config, expected_revision=1
+            )
+            assert result.source and result.source.auth_mode == "VAULT"
+            await client.knowledge.configure_github_source(
+                BASE, SOURCE, config, expected_revision=2
+            )
+
+    asyncio.run(check_async())
+    assert [request[0] for request in requests[2:]] == ["POST", "PATCH"]
+    assert all(request[2]["config"] == config.model_dump() for request in requests[2:])
