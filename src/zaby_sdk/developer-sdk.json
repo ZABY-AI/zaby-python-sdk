@@ -7973,6 +7973,10 @@
           "output": {
             "type": "string"
           },
+          "pending_approval": {
+            "type": "boolean",
+            "description": "The developer run awaits a decision by its current human owner."
+          },
           "revision": {
             "type": "integer",
             "format": "int64"

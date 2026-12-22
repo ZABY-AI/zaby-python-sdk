@@ -387,7 +387,9 @@ class RunHandle:
 
     def wait(self, *, timeout: float = 300, poll_interval: float = 1.0) -> Run:
         deadline = _wait_deadline(timeout, poll_interval)
-        while self.record.status not in _STOP_STATES:
+        while (
+            self.record.status not in _STOP_STATES and not self.record.pending_approval
+        ):
             _poll_remaining(self.id, deadline)
             try:
                 self.record = self._resource._get(
@@ -401,7 +403,7 @@ class RunHandle:
                 _poll_remaining(self.id, deadline)
                 raise
             _poll_remaining(self.id, deadline)
-            if self.record.status in _STOP_STATES:
+            if self.record.status in _STOP_STATES or self.record.pending_approval:
                 break
             time.sleep(min(poll_interval, _poll_remaining(self.id, deadline)))
         return self.record
@@ -431,7 +433,9 @@ class AsyncRunHandle:
 
     async def wait(self, *, timeout: float = 300, poll_interval: float = 1.0) -> Run:
         deadline = _wait_deadline(timeout, poll_interval)
-        while self.record.status not in _STOP_STATES:
+        while (
+            self.record.status not in _STOP_STATES and not self.record.pending_approval
+        ):
             _poll_remaining(self.id, deadline)
             try:
                 self.record = await self._resource._get(
@@ -445,7 +449,7 @@ class AsyncRunHandle:
                 _poll_remaining(self.id, deadline)
                 raise
             _poll_remaining(self.id, deadline)
-            if self.record.status in _STOP_STATES:
+            if self.record.status in _STOP_STATES or self.record.pending_approval:
                 break
             await asyncio.sleep(min(poll_interval, _poll_remaining(self.id, deadline)))
         return self.record

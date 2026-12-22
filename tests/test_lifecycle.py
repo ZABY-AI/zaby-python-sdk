@@ -418,3 +418,51 @@ def test_native_base_attachment_serialization():
             }
         ]
     }
+
+
+def test_pending_approval_is_observable_without_being_terminal():
+    from zaby_sdk.models import Run
+
+    payload = Wire().run()
+    assert not Run.model_validate(payload).pending_approval
+    payload.update(status="running", pending_approval=True)
+    record = Run.model_validate(payload)
+    assert record.pending_approval
+    assert not record.terminal
+    assert record.id == RUN
+
+
+def test_sync_and_async_wait_return_pending_approval():
+    class ApprovalWire(Wire):
+        def run(self, draft=False, completed=False):
+            payload = super().run(draft, completed=False)
+            if completed:
+                payload.update(status="running", pending_approval=True)
+            return payload
+
+    with (
+        httpx.Client(transport=httpx.MockTransport(ApprovalWire())) as http,
+        Zaby(
+            api_key="zk_test",
+            workspace_id=WORKSPACE,
+            base_url="https://zaby.test",
+            http_client=http,
+        ) as client,
+    ):
+        handle = client.runs.create(DEPLOYMENT, input="Hello")
+        assert handle.wait(timeout=1).pending_approval
+
+    async def exercise_async():
+        async with (
+            httpx.AsyncClient(transport=httpx.MockTransport(ApprovalWire())) as http,
+            AsyncZaby(
+                api_key="zk_test",
+                workspace_id=WORKSPACE,
+                base_url="https://zaby.test",
+                http_client=http,
+            ) as client,
+        ):
+            handle = await client.runs.create(DEPLOYMENT, input="Hello")
+            assert (await handle.wait(timeout=1)).pending_approval
+
+    asyncio.run(exercise_async())

@@ -348,9 +348,10 @@ with Zaby() as client:
         print(policy.tool_id, policy.enabled, policy.approval_required)
 ```
 
-Developer-enabled tools require approval. Credentials remain managed through
-the human Vault and approval APIs. Machine registration, discovery and health
-are currently qualified for no-auth destinations.
+Developer-enabled tools require approval. An installation owner can configure a
+credential-backed server and select its Vault probe credential in Zaby. A named
+management grant then permits the existing `discover`, `health`, and `resume`
+methods to use that selection. Credential material stays in Zaby.
 
 ### Attach a no-auth MCP read tool
 
@@ -389,8 +390,16 @@ model profile. For a draft test or deployed run, keep the same idempotency key
 when retrying a pending worker admission. A credential-backed native read uses
 the installation owner's existing human-approved Vault probe selection and a
 named attachment grant. A changed credential selection requires republication.
-The same native run methods apply. Approval-bound tool effects remain a separate
-capability.
+The same native run methods apply. An enabled tool with `approval_required`
+can propose an exact native write. Credential-backed writes also require the
+owner's current tool-specific Vault selection for the published credential.
+While a write awaits human review, the run reports `pending_approval=True` and `wait()` returns the pending record. After the review, call `run.get()` to refresh the state before waiting for the result.
+The installation owner can review and approve the exact proposed arguments
+through the human-session API at `/api/v1/mcp/developer-runs/{run_id}/approval`.
+The same public run ID is returned by `client.runs.create` and `client.agents.test`.
+The POST request takes `request_key`, the review's `request_digest`, and
+`approved`. The approval expires at the native turn deadline. The workspace key
+can observe pending status and final output.
 
 ```python
 with Zaby() as client:
