@@ -386,8 +386,11 @@ with Zaby() as client:
 
 Native execution requires a deployment worker with a qualified function-tool
 model profile. For a draft test or deployed run, keep the same idempotency key
-when retrying a pending worker admission. Credentialed MCP selection and
-approval-bound writes are separate from the currently qualified no-auth path.
+when retrying a pending worker admission. A credential-backed native read uses
+the installation owner's existing human-approved Vault probe selection and a
+named attachment grant. A changed credential selection requires republication.
+The same native run methods apply. Approval-bound tool effects remain a separate
+capability.
 
 ```python
 with Zaby() as client:
