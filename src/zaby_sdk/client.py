@@ -23,6 +23,8 @@ from .resources import (
     Runs,
     _Requests,
 )
+from .tables import AsyncTables, Tables
+from .tables.requests import _TableRequests
 
 
 def _settings(
@@ -73,6 +75,14 @@ def _settings(
     return key, origin.rstrip("/"), workspace_uuid
 
 
+def _organization(value: UUID | str | None) -> UUID | None:
+    selected = value if value is not None else os.getenv("ZABY_ORGANIZATION_ID")
+    try:
+        return UUID(str(selected)) if selected is not None else None
+    except ValueError:
+        raise ConfigurationError("organization_id must be a UUID") from None
+
+
 class Zaby:
     """Workspace-key client. Native lifecycle methods require a workspace UUID."""
 
@@ -81,6 +91,7 @@ class Zaby:
         *,
         api_key: str | None = None,
         workspace_id: UUID | str | None = None,
+        organization_id: UUID | str | None = None,
         base_url: str | None = None,
         timeout: float = 300,
         max_retries: int = 2,
@@ -99,11 +110,15 @@ class Zaby:
         key, origin, self.workspace_id = _settings(
             api_key, base_url, workspace_id, allow_insecure
         )
+        self.organization_id = _organization(organization_id)
         self.base_url = origin
         self._transport = SyncTransport(
             origin, key, max_retries, timeout, client=http_client
         )
         requests = _Requests(self.workspace_id)
+        self.tables = Tables(
+            self._transport, _TableRequests(requests, self.organization_id)
+        )
         self.deployments = Deployments(self._transport, requests)
         self.runs = Runs(self._transport, requests)
         self.agents = Agents(self._transport, requests, self.deployments, self.runs)
@@ -129,6 +144,7 @@ class AsyncZaby:
         *,
         api_key: str | None = None,
         workspace_id: UUID | str | None = None,
+        organization_id: UUID | str | None = None,
         base_url: str | None = None,
         timeout: float = 300,
         max_retries: int = 2,
@@ -147,11 +163,15 @@ class AsyncZaby:
         key, origin, self.workspace_id = _settings(
             api_key, base_url, workspace_id, allow_insecure
         )
+        self.organization_id = _organization(organization_id)
         self.base_url = origin
         self._transport = AsyncTransport(
             origin, key, max_retries, timeout, client=http_client
         )
         requests = _Requests(self.workspace_id)
+        self.tables = AsyncTables(
+            self._transport, _TableRequests(requests, self.organization_id)
+        )
         self.deployments = AsyncDeployments(self._transport, requests)
         self.runs = AsyncRuns(self._transport, requests)
         self.agents = AsyncAgents(
