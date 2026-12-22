@@ -383,7 +383,7 @@ class Knowledge:
         expected_revision: int,
         idempotency_key: ID | None = None,
     ) -> KnowledgeBase:
-        """Queue website sync. Observe the exact crawl through crawl_run() and ingestion separately."""
+        """Queue website or repository sync. Observe the exact run and ingestion separately."""
         return self._transport.request(
             self._requests.mutate(
                 "POST",
@@ -833,7 +833,7 @@ class AsyncKnowledge:
         expected_revision: int,
         idempotency_key: ID | None = None,
     ) -> KnowledgeBase:
-        """Queue website sync. Observe the exact crawl through crawl_run() and ingestion separately."""
+        """Queue website or repository sync. Observe the exact run and ingestion separately."""
         return await self._transport.request(
             self._requests.mutate(
                 "POST",
