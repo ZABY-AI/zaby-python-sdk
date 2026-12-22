@@ -156,7 +156,10 @@ with Zaby() as client:
     )
     view = client.tables.views.create(
         table.id,
-        ViewConfig(name="Reviewed", filter=ViewFilter(field_id=title, op="eq", value="Reviewed")),
+        ViewConfig(
+            name="Reviewed",
+            filter=ViewFilter(field_id=title, op="eq", value="Reviewed"),
+        ),
     )
     print(client.tables.views.rows(table.id, view.id, view_version=view.version).rows)
 ```
