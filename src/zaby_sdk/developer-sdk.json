@@ -826,6 +826,9 @@
           "401": {
             "description": "Workspace API key required"
           },
+          "402": {
+            "description": "API credits exhausted"
+          },
           "403": {
             "description": "Permission denied"
           },
@@ -1520,6 +1523,9 @@
           },
           "401": {
             "description": "Workspace API key required"
+          },
+          "402": {
+            "description": "API credits exhausted"
           },
           "403": {
             "description": "Permission denied"
