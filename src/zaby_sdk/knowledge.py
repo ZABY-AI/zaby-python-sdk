@@ -40,12 +40,22 @@ class KnowledgeCrawlRun(ResponseModel):
     error_message: str | None = None
 
 
+class GithubRepositoryConfig(RequestModel):
+    owner: str = Field(min_length=1, max_length=100)
+    repo: str = Field(min_length=1, max_length=100)
+    ref: str = Field(default="main", min_length=1, max_length=256)
+    root_path: str = Field(default="", max_length=1000)
+
+
 class KnowledgeSource(ResponseModel):
     id: UUID
     connector_type: str
     display_name: str
     status: str
     last_crawl_run: KnowledgeCrawlRun | None = None
+    auth_mode: str | None = None
+    config_revision: int | None = None
+    credential_binding_id: UUID | None = None
 
 
 class KnowledgeBase(ResponseModel):
@@ -310,6 +320,55 @@ class Knowledge:
                     "sync_mode": "MANUAL",
                     "include_patterns": include_patterns or [],
                     "exclude_patterns": exclude_patterns or [],
+                },
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    def create_github_source(
+        self,
+        base_id: ID,
+        display_name: str,
+        config: GithubRepositoryConfig,
+        *,
+        expected_revision: int,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        """Create a repository source for a subsequent human-approved Vault binding."""
+        return self._transport.request(
+            self._requests.mutate(
+                "POST",
+                _base(base_id) + "/sources",
+                {
+                    "display_name": display_name,
+                    "connector_type": "REPOSITORY",
+                    "auth_mode": "VAULT",
+                    "expected_revision": expected_revision,
+                    "config": config.model_dump(mode="json"),
+                },
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    def configure_github_source(
+        self,
+        base_id: ID,
+        source_id: ID,
+        config: GithubRepositoryConfig,
+        *,
+        expected_revision: int,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        """Change the source selection, requiring approval of a new Vault binding."""
+        return self._transport.request(
+            self._requests.mutate(
+                "PATCH",
+                _base(base_id) + f"/sources/{_id(source_id)}/github",
+                {
+                    "expected_revision": expected_revision,
+                    "config": config.model_dump(mode="json"),
                 },
                 idempotency_key,
             ),
@@ -711,6 +770,55 @@ class AsyncKnowledge:
                     "sync_mode": "MANUAL",
                     "include_patterns": include_patterns or [],
                     "exclude_patterns": exclude_patterns or [],
+                },
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    async def create_github_source(
+        self,
+        base_id: ID,
+        display_name: str,
+        config: GithubRepositoryConfig,
+        *,
+        expected_revision: int,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        """Create a repository source for a subsequent human-approved Vault binding."""
+        return await self._transport.request(
+            self._requests.mutate(
+                "POST",
+                _base(base_id) + "/sources",
+                {
+                    "display_name": display_name,
+                    "connector_type": "REPOSITORY",
+                    "auth_mode": "VAULT",
+                    "expected_revision": expected_revision,
+                    "config": config.model_dump(mode="json"),
+                },
+                idempotency_key,
+            ),
+            KnowledgeBase,
+        )
+
+    async def configure_github_source(
+        self,
+        base_id: ID,
+        source_id: ID,
+        config: GithubRepositoryConfig,
+        *,
+        expected_revision: int,
+        idempotency_key: ID | None = None,
+    ) -> KnowledgeBase:
+        """Change the source selection, requiring approval of a new Vault binding."""
+        return await self._transport.request(
+            self._requests.mutate(
+                "PATCH",
+                _base(base_id) + f"/sources/{_id(source_id)}/github",
+                {
+                    "expected_revision": expected_revision,
+                    "config": config.model_dump(mode="json"),
                 },
                 idempotency_key,
             ),

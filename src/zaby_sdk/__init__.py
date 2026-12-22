@@ -6,6 +6,7 @@ from importlib.resources import files
 
 from .client import AsyncZaby, Zaby
 from .knowledge import (
+    GithubRepositoryConfig,
     KnowledgeBase,
     KnowledgeConfig,
     KnowledgeCrawlRun,
@@ -108,6 +109,7 @@ __all__ = [
     "Deployment",
     "ExecutionConfig",
     "FieldMigration",
+    "GithubRepositoryConfig",
     "KnowledgeBase",
     "KnowledgeConfig",
     "KnowledgeCrawlRun",
