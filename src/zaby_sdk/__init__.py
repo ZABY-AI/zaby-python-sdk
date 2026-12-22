@@ -16,6 +16,16 @@ from .knowledge import (
     KnowledgeSource,
     KnowledgeUpload,
 )
+from .mcp import (
+    McpCatalog,
+    McpConfig,
+    McpHealth,
+    McpInstallation,
+    McpInstallationPage,
+    McpPolicies,
+    McpPolicy,
+    McpTool,
+)
 from .models import (
     Agent,
     AgentConfig,
@@ -104,6 +114,14 @@ __all__ = [
     "KnowledgeSearchResult",
     "KnowledgeSource",
     "KnowledgeUpload",
+    "McpCatalog",
+    "McpConfig",
+    "McpHealth",
+    "McpInstallation",
+    "McpInstallationPage",
+    "McpPolicies",
+    "McpPolicy",
+    "McpTool",
     "ModelProfile",
     "Page",
     "Pause",
