@@ -21,5 +21,7 @@ jobs:
       - run: uv sync --locked --python ${{ matrix.python-version }}
       - run: uv run --locked --python ${{ matrix.python-version }} ruff check .
       - run: uv run --locked --python ${{ matrix.python-version }} ruff format --check .
+      - run: uv run --locked --python ${{ matrix.python-version }} pyright --pythonpath .venv/bin/python src/zaby_sdk
+      - run: uv run --locked --python ${{ matrix.python-version }} pytest -q
       - run: uv run --locked --python ${{ matrix.python-version }} python -c "import zaby_sdk; print(zaby_sdk.__version__)"
       - run: uv build --python ${{ matrix.python-version }}
