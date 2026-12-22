@@ -175,6 +175,40 @@ attaches, lists and downloads verified files. Upload the exact declared bytes an
 SHA-256 digest, and supply the declared MIME type to attachment `put_upload`.
 The asynchronous client exposes the same methods.
 
+### Attach a Base to a native agent
+
+A Base owner grants the workspace key named Base attachment access. The key
+needs `agents.attach` and `tables.read`, plus `tables.write` for record edits.
+Choose the Base and exact permitted table and field IDs:
+
+```python
+from zaby_sdk import AgentConfig, Attachments, BaseAttachment, Zaby
+
+with Zaby() as client:
+    agent = client.agents.create(
+        AgentConfig(
+            name="Records assistant",
+            instructions="Query the selected records before recording changes.",
+            attachments=Attachments(
+                bases=[
+                    BaseAttachment(
+                        id=base_id,
+                        name="Customer records",
+                        access="EDIT",
+                        table_ids=[table_id],
+                        field_ids=[title_field_id],
+                    )
+                ]
+            ),
+        )
+    )
+```
+
+Native Base attachments support `READ` (queries) and `EDIT` (queries, record
+creation and patching). Live authority remains checked during execution. Use a
+qualified function-tool worker profile and a dedicated agent without
+knowledge or MCP egress.
+
 ## Skills
 
 Give a workspace key `skills.create`, `skills.read`, `skills.write` and
@@ -260,6 +294,37 @@ print(queued.crawl_run)
 
 Inspect the exact returned run using `client.knowledge.crawl_run(base.id, source.id, queued.crawl_run.id)`. The source list also reports the latest run. Observe ingestion readiness before using cited search results.
 
+### Synchronize a GitHub repository
+
+A repository source refers to a selected repository, ref and optional
+directory. The knowledge base owner must approve an existing read-only GitHub
+credential in Vault using the human credential-binding endpoint. The workspace
+key requires `knowledge.write` and `knowledge.sync`.
+
+```python
+from zaby_sdk import GithubRepositoryConfig, Zaby
+
+with Zaby() as client:
+    base = client.knowledge.get(base_id)
+    created = client.knowledge.create_github_source(
+        base.id,
+        "Repository documentation",
+        GithubRepositoryConfig(
+            owner="example", repo="private-docs", ref="main", root_path="docs"
+        ),
+        expected_revision=base.revision,
+    )
+    assert created.source is not None
+    source_id = created.source.id
+```
+
+After the owner approves the Vault binding for that source, fetch the latest
+knowledge base revision and use `sync_source`. Observe the exact crawl receipt
+and then the document ingestion status before searching. Updating the repository
+selection through `configure_github_source` requires a fresh human binding.
+Each synchronized document records the immutable repository commit and blob
+identity.
+
 ## MCP installations
 
 With `mcp.register`, `mcp.view` and `mcp.manage`, a workspace key can register
@@ -321,8 +386,11 @@ with Zaby() as client:
 
 Native execution requires a deployment worker with a qualified function-tool
 model profile. For a draft test or deployed run, keep the same idempotency key
-when retrying a pending worker admission. Credentialed MCP selection and
-approval-bound writes are separate from the currently qualified no-auth path.
+when retrying a pending worker admission. A credential-backed native read uses
+the installation owner's existing human-approved Vault probe selection and a
+named attachment grant. A changed credential selection requires republication.
+The same native run methods apply. Approval-bound tool effects remain a separate
+capability.
 
 ```python
 with Zaby() as client:

@@ -98,3 +98,75 @@ def test_async_website_methods():
             ].last_crawl_run == result.crawl_run
 
     asyncio.run(check())
+
+
+def test_github_repository_selection_and_reconfiguration():
+    from zaby_sdk import GithubRepositoryConfig
+
+    config = GithubRepositoryConfig(owner="example", repo="private", root_path="docs")
+    requests = []
+
+    def github_handler(request):
+        body = json.loads(request.content)
+        requests.append((request.method, request.url.path, body))
+        return httpx.Response(
+            201 if request.method == "POST" else 200,
+            json={
+                "id": str(BASE),
+                "workspace_id": str(WORKSPACE),
+                "name": "Docs",
+                "status": "ACTIVE",
+                "revision": 2,
+                "effective_permissions": {"view": True, "edit": True, "manage": True},
+                "source": {
+                    "id": str(SOURCE),
+                    "connector_type": "REPOSITORY",
+                    "display_name": "Docs",
+                    "status": "ACTIVE",
+                    "auth_mode": "VAULT",
+                    "config_revision": 1,
+                },
+            },
+        )
+
+    with Zaby(
+        api_key="secret",
+        workspace_id=WORKSPACE,
+        base_url="https://example.com",
+        http_client=httpx.Client(transport=httpx.MockTransport(github_handler)),
+    ) as client:
+        result = client.knowledge.create_github_source(
+            BASE, "Docs", config, expected_revision=1
+        )
+        assert result.source and result.source.auth_mode == "VAULT"
+        client.knowledge.configure_github_source(
+            BASE, SOURCE, config, expected_revision=2
+        )
+    assert requests[0][0] == "POST"
+    assert requests[0][2]["connector_type"] == "REPOSITORY"
+    assert requests[0][2]["auth_mode"] == "VAULT"
+    assert requests[0][2]["config"] == config.model_dump()
+    assert requests[1][0] == "PATCH"
+    assert requests[1][1].endswith(f"/sources/{SOURCE}/github")
+    assert requests[1][2]["config"] == config.model_dump()
+
+    async def check_async():
+        async with AsyncZaby(
+            api_key="secret",
+            workspace_id=WORKSPACE,
+            base_url="https://example.com",
+            http_client=httpx.AsyncClient(
+                transport=httpx.MockTransport(github_handler)
+            ),
+        ) as client:
+            result = await client.knowledge.create_github_source(
+                BASE, "Docs", config, expected_revision=1
+            )
+            assert result.source and result.source.auth_mode == "VAULT"
+            await client.knowledge.configure_github_source(
+                BASE, SOURCE, config, expected_revision=2
+            )
+
+    asyncio.run(check_async())
+    assert [request[0] for request in requests[2:]] == ["POST", "PATCH"]
+    assert all(request[2]["config"] == config.model_dump() for request in requests[2:])

@@ -6,6 +6,7 @@ from importlib.resources import files
 
 from .client import AsyncZaby, Zaby
 from .knowledge import (
+    GithubRepositoryConfig,
     KnowledgeBase,
     KnowledgeConfig,
     KnowledgeCrawlRun,
@@ -33,6 +34,7 @@ from .models import (
     AgentVersion,
     Attachment,
     Attachments,
+    BaseAttachment,
     ChatChunk,
     ChatCompletion,
     CommandReceipt,
@@ -96,6 +98,7 @@ __all__ = [
     "AsyncZaby",
     "Attachment",
     "Attachments",
+    "BaseAttachment",
     "BulkExport",
     "BulkImport",
     "BulkJob",
@@ -106,6 +109,7 @@ __all__ = [
     "Deployment",
     "ExecutionConfig",
     "FieldMigration",
+    "GithubRepositoryConfig",
     "KnowledgeBase",
     "KnowledgeConfig",
     "KnowledgeCrawlRun",
