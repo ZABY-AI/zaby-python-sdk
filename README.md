@@ -242,13 +242,18 @@ manually synchronize a public HTTPS website source:
 
 ```python
 created = client.knowledge.create_source(
-    base.id, "Documentation", connector="WEB",
-    root_url="https://docs.example.com", expected_revision=base.revision,
+    base.id,
+    "Documentation",
+    connector="WEB",
+    root_url="https://docs.example.com",
+    expected_revision=base.revision,
 )
 source = created.source
 assert source is not None
 queued = client.knowledge.sync_source(
-    base.id, source.id, expected_revision=created.revision,
+    base.id,
+    source.id,
+    expected_revision=created.revision,
 )
 print(queued.crawl_run)
 ```
