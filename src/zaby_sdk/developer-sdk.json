@@ -1555,7 +1555,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_list",
         "parameters": [
           {
@@ -1676,7 +1676,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_create",
         "parameters": [],
         "requestBody": {
@@ -1773,7 +1773,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_get",
         "parameters": [
           {
@@ -1877,7 +1877,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_update",
         "parameters": [
           {
@@ -1984,7 +1984,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_documents",
         "parameters": [
           {
@@ -2090,7 +2090,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_document",
         "parameters": [
           {
@@ -2205,7 +2205,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_chunks",
         "parameters": [
           {
@@ -2336,7 +2336,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_citations",
         "parameters": [
           {
@@ -2467,7 +2467,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_start_ingestion",
         "parameters": [
           {
@@ -2583,7 +2583,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_preview",
         "parameters": [
           {
@@ -2698,7 +2698,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_document_status",
         "parameters": [
           {
@@ -2814,7 +2814,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_ingestions",
         "parameters": [
           {
@@ -2945,7 +2945,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_ingestion",
         "parameters": [
           {
@@ -3060,7 +3060,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_retry_ingestion",
         "parameters": [
           {
@@ -3176,7 +3176,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_search",
         "parameters": [
           {
@@ -3283,7 +3283,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_sources",
         "parameters": [
           {
@@ -3387,7 +3387,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_create_source",
         "parameters": [
           {
@@ -3494,7 +3494,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_archive",
         "parameters": [
           {
@@ -3610,7 +3610,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_crawl",
         "parameters": [
           {
@@ -3726,7 +3726,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_crawl_run",
         "parameters": [
           {
@@ -3845,12 +3845,128 @@
         ]
       }
     },
+    "/developer/v1/knowledge-bases/{kb_id}/sources/{source_id}/github": {
+      "patch": {
+        "tags": [
+          "Knowledge"
+        ],
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
+        "operationId": "developer_knowledge_github_configure",
+        "parameters": [
+          {
+            "name": "kb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeGithubConfigure"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful knowledge operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeBase"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unavailable capability",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current permission denied",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Scoped resource unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision or request identity conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required runtime or persistence unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
     "/developer/v1/knowledge-bases/{kb_id}/sources/{source_id}/sync": {
       "post": {
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_sync",
         "parameters": [
           {
@@ -3966,7 +4082,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_status",
         "parameters": [
           {
@@ -4073,7 +4189,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_create_upload",
         "parameters": [
           {
@@ -4180,7 +4296,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_complete_upload",
         "parameters": [
           {
@@ -4296,7 +4412,7 @@
         "tags": [
           "Knowledge"
         ],
-        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual and manual-sync public website sources are supported. Website creation, configuration and sync require knowledge.sync and knowledge.write. Sync, ingestion and retrieval require a configured runtime.",
+        "description": "Requires a live workspace API key and an exact named knowledge grant. Create requires knowledge.create and knowledge.write; content writes require knowledge.write; reads and cited search require knowledge.read. Upload, manual, public website and explicitly bound read-only GitHub repository sources are supported. Website and repository creation, configuration and sync require knowledge.sync and knowledge.write. GitHub requires a human-approved Vault source credential. Sync, ingestion and retrieval require a configured runtime.",
         "operationId": "developer_knowledge_upload_content",
         "parameters": [
           {
@@ -8546,6 +8662,56 @@
           }
         }
       },
+      "KnowledgeGithubConfig": {
+        "type": "object",
+        "required": [
+          "owner",
+          "repo",
+          "ref"
+        ],
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "root_path": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KnowledgeGithubConfigure": {
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "request_key",
+          "expected_revision",
+          "config"
+        ],
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/KnowledgeGithubConfig"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "KnowledgeObject": {
         "type": "object",
         "description": "Knowledge content response (documents, ingestion runs, inspection pages, upload admissions or retrieval results)."
@@ -8687,11 +8853,16 @@
           "auth_mode": {
             "type": "string",
             "enum": [
-              "NONE"
+              "NONE",
+              "VAULT"
             ]
           },
           "config": {
             "type": "object"
+          },
+          "config_revision": {
+            "type": "integer",
+            "format": "int64"
           },
           "connector_type": {
             "type": "string",
@@ -8710,6 +8881,13 @@
           },
           "created_by": {
             "type": "string",
+            "format": "uuid"
+          },
+          "credential_binding_id": {
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "display_name": {
