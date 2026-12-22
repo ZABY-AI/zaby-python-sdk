@@ -263,3 +263,38 @@ with Zaby() as client:
 Developer-enabled tools require approval. Credentials remain managed through
 the human Vault and approval APIs. Machine registration, discovery and health
 are currently qualified for no-auth destinations.
+
+### Attach a no-auth MCP read tool
+
+A human-authorized automatic read policy and named MCP attachment grant are
+required for the agent's key. The agent creator and key issuer must match.
+After publication and production deployment, invoke through compatibility chat.
+
+```python
+from zaby_sdk import AgentConfig, Attachment, Attachments, Zaby
+
+with Zaby() as client:
+    installation = client.mcp.list().items[0]
+    agent = client.agents.create(
+        AgentConfig(
+            name="Lookup assistant",
+            instructions="Use the authorized lookup tool when requested.",
+            attachments=Attachments(
+                mcp=[Attachment(id=installation.id, name="Lookup")]
+            ),
+        )
+    )
+    published = client.agents.publish(agent.id, expected_revision=agent.revision)
+    fresh = client.agents.get(agent.id)
+    client.deployments.create(
+        agent.id,
+        version=published.version,
+        environment="production",
+        expected_revision=fresh.revision,
+    )
+    result = client.chat.create(f"agent:{agent.slug}", "Look up value 7.")
+    print(result.choices[0]["message"]["content"])
+```
+
+The compatibility endpoint uses the exact published read tool policy. Native
+draft tests and native deployment runs currently refuse MCP attachments.

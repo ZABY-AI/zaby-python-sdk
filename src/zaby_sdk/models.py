@@ -45,6 +45,7 @@ class Attachments(RequestModel):
 
     skills: list[Attachment] | None = None
     knowledge: list[Attachment] | None = None
+    mcp: list[Attachment] | None = None
 
 
 class AgentConfig(RequestModel):
