@@ -291,7 +291,7 @@ are currently qualified for no-auth destinations.
 
 A human-authorized automatic read policy and named MCP attachment grant are
 required for the agent's key. The agent creator and key issuer must match.
-After publication and production deployment, invoke through compatibility chat.
+The attached automatic read can be used in a draft test, a native deployment run or compatibility chat.
 
 ```python
 from zaby_sdk import AgentConfig, Attachment, Attachments, Zaby
@@ -319,5 +319,17 @@ with Zaby() as client:
     print(result.choices[0]["message"]["content"])
 ```
 
-The compatibility endpoint uses the exact published read tool policy. Native
-draft tests and native deployment runs currently refuse MCP attachments.
+Native execution requires a deployment worker with a qualified function-tool
+model profile. For a draft test or deployed run, keep the same idempotency key
+when retrying a pending worker admission. Credentialed MCP selection and
+approval-bound writes are separate from the currently qualified no-auth path.
+
+```python
+draft = client.agents.get(agent.id)
+test = client.agents.test(agent.id, expected_revision=draft.revision, input="Look up value 7.")
+print(test.wait().output)
+deployment = client.agents.get(agent.id).deployment_id
+assert deployment is not None
+run = client.runs.create(deployment, input="Look up value 7.")
+print(run.wait().output)
+```
