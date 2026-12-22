@@ -4062,6 +4062,733 @@
         ]
       }
     },
+    "/developer/v1/mcp/installations": {
+      "get": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_list",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "after_created_at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpRegister"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpInstallation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}": {
+      "get": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_retrieve",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpInstallation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_delete",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpInstallation"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_update",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpInstallation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}/archive": {
+      "post": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_archive",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpInstallation"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}/discover-tools": {
+      "post": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_discover",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}/health-check": {
+      "post": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_health",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}/resume": {
+      "post": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_resume",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpInstallation"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}/tool-policies": {
+      "get": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_policies",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolPolicySnapshot"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}/tools": {
+      "get": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_tools",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
+    "/developer/v1/mcp/installations/{installation_id}/tools/{tool_id}/policy": {
+      "patch": {
+        "tags": [
+          "domains::tenant_mcp::developer"
+        ],
+        "operationId": "developer_mcp_policy",
+        "parameters": [
+          {
+            "name": "installation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tool_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeveloperMcpPolicy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolPolicy"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workspace_api_key": []
+          }
+        ]
+      }
+    },
     "/developer/v1/model-profiles": {
       "get": {
         "description": "Requires agents.read or agents.create and an eligible plan. Qualified public worker capabilities.",
@@ -6185,6 +6912,67 @@
           }
         }
       },
+      "Catalog": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "installation_id",
+          "installation_revision",
+          "profile",
+          "protocol",
+          "endpoint_digest",
+          "digest",
+          "tools",
+          "observed_at"
+        ],
+        "properties": {
+          "digest": {
+            "$ref": "#/components/schemas/DigestValue"
+          },
+          "endpoint_digest": {
+            "$ref": "#/components/schemas/DigestValue"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installation_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "rejected_tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RejectedTool"
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tool"
+            }
+          }
+        }
+      },
       "DeveloperAgentDeploy": {
         "type": "object",
         "required": [
@@ -6498,6 +7286,113 @@
         "properties": {
           "control": {
             "$ref": "#/components/schemas/DeveloperRunControl"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeveloperMcpPolicy": {
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "request_key",
+          "expected_revision",
+          "policy"
+        ],
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/ToolPolicy"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeveloperMcpRegister": {
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "request_key",
+          "profile",
+          "endpoint"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeveloperMcpRevision": {
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "request_key",
+          "expected_revision"
+        ],
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeveloperMcpUpdate": {
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "request_key",
+          "expected_revision",
+          "profile",
+          "endpoint"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "profile": {
+            "type": "string"
           },
           "request_key": {
             "type": "string",
@@ -6827,6 +7722,9 @@
         },
         "additionalProperties": false
       },
+      "DigestValue": {
+        "type": "string"
+      },
       "FieldViolation": {
         "type": "object",
         "description": "Granular field-level validation violation modeled after RFC 6901 JSON pointers.",
@@ -6847,6 +7745,23 @@
           "pointer": {
             "type": "string",
             "description": "RFC 6901 JSON pointer to the invalid field (e.g. `\"/email\"`, `\"/items/0/quantity\"`)."
+          }
+        }
+      },
+      "InstallationCursor": {
+        "type": "object",
+        "required": [
+          "created_at",
+          "id"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -7597,6 +8512,89 @@
         },
         "additionalProperties": false
       },
+      "McpInstallation": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "revision",
+          "status",
+          "profile",
+          "endpoint",
+          "authentication_mode",
+          "discovery_valid",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "authentication_mode": {
+            "type": "string"
+          },
+          "catalog_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "discovery_valid": {
+            "type": "boolean"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "McpPage": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpInstallation"
+            }
+          },
+          "next_cursor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InstallationCursor"
+              }
+            ]
+          }
+        }
+      },
       "ProblemCode": {
         "oneOf": [
           {
@@ -7831,6 +8829,21 @@
           "type": {
             "type": "string",
             "description": "RFC 9457 URI reference that identifies the problem type.\nExample: `\"urn:zaby:problem:validation_error\"`"
+          }
+        }
+      },
+      "RejectedTool": {
+        "type": "object",
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
           }
         }
       },
@@ -8505,6 +9518,126 @@
             ]
           }
         }
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "suspended",
+          "revoked",
+          "archived",
+          "deleted"
+        ]
+      },
+      "Tool": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "input_schema",
+          "schema_digest"
+        ],
+        "properties": {
+          "annotations": {
+            "description": "Remote metadata only; host policy never derives authority from these hints."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "input_schema": {},
+          "name": {
+            "type": "string"
+          },
+          "output_schema": {},
+          "schema_digest": {
+            "$ref": "#/components/schemas/DigestValue"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ToolPolicy": {
+        "type": "object",
+        "required": [
+          "tool_id",
+          "catalog_id",
+          "revision",
+          "enabled",
+          "approval_required",
+          "max_request_bytes",
+          "max_result_bytes",
+          "timeout_ms"
+        ],
+        "properties": {
+          "approval_required": {
+            "type": "boolean"
+          },
+          "catalog_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "max_request_bytes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "max_result_bytes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "playground_read_only": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "tool_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ToolPolicySnapshot": {
+        "type": "object",
+        "description": "Management metadata from one locked installation/catalog snapshot. Missing\npolicies are unreviewed; remote annotations never supply a host policy.",
+        "required": [
+          "installation_id",
+          "installation_revision",
+          "catalog_id",
+          "policies"
+        ],
+        "properties": {
+          "catalog_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installation_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "policies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolPolicy"
+            }
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

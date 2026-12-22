@@ -236,3 +236,30 @@ with Zaby() as client:
 Ingestion can continue after an upload completes. Use the returned run ID to
 observe readiness, retry failed ingestions, and read the current document,
 chunks, citations and preview. Manual and upload sources are supported.
+
+## MCP installations
+
+With `mcp.register`, `mcp.view` and `mcp.manage`, a workspace key can register
+a no-auth MCP server on an operator-approved endpoint and manage its discovery
+and tool policies. Existing installations require a named management grant.
+
+```python
+from zaby_sdk import McpConfig, Zaby
+
+with Zaby() as client:
+    installation = client.mcp.register(
+        McpConfig(endpoint="https://mcp.example.com/mcp")
+    )
+    catalog = client.mcp.discover(
+        installation.id, expected_revision=installation.revision
+    )
+    for tool in catalog.tools:
+        print(tool.name, tool.input_schema)
+    snapshot = client.mcp.policies(installation.id)
+    for policy in snapshot.policies:
+        print(policy.tool_id, policy.enabled, policy.approval_required)
+```
+
+Developer-enabled tools require approval. Credentials remain managed through
+the human Vault and approval APIs. Machine registration, discovery and health
+are currently qualified for no-auth destinations.
