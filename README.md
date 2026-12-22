@@ -174,3 +174,40 @@ result downloads. `client.tables.attachments` reserves, uploads, commits,
 attaches, lists and downloads verified files. Upload the exact declared bytes and
 SHA-256 digest, and supply the declared MIME type to attachment `put_upload`.
 The asynchronous client exposes the same methods.
+
+## Skills
+
+Give a workspace key `skills.create`, `skills.read`, `skills.write` and
+`skills.publish`. Existing skills require a named management grant from the
+issuer. A key-created private skill gains that grant automatically.
+
+```python
+from zaby_sdk import SkillConfig, SkillFileInput, Zaby
+
+with Zaby() as client:
+    skill = client.skills.create(SkillConfig(name="Procedure", slug="procedure"))
+    draft = client.skills.draft(skill.id, expected_revision=skill.revision)
+    version_id = draft.draft_version_id
+    assert version_id is not None
+    edited = client.skills.save_file(
+        skill.id,
+        version_id,
+        SkillFileInput(
+            path="SKILL.md",
+            kind="SKILL_MD",
+            content_text="---\nname: Procedure\ndescription: Support instructions\n---\nFollow the support policy.",
+        ),
+        expected_revision=draft.revision,
+    )
+    report = client.skills.validate(
+        skill.id, version_id, expected_revision=edited.revision
+    )
+    if report.valid:
+        skill = client.skills.publish(
+            skill.id, version_id, report, expected_revision=edited.revision
+        )
+```
+
+Published skill versions remain immutable. To attach the skill to an agent, use its
+ID in `Attachments(skills=[Attachment(id=skill.id, name=skill.name)])` and
+grant the key the separate `agents.attach` scope and attachment authority.
