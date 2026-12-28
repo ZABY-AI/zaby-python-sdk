@@ -469,3 +469,19 @@ Runs are asynchronous. Poll `get_run` with a bounded timeout until the run
 completes, fails, pauses or is cancelled. To reconnect to a conversation,
 pass its stable `external_session_id`. For a retry of the same submission,
 reuse the original `idempotency_key` and session ID.
+
+## Generated images
+
+Completed developer runs and external app runs expose `generated_images`.
+For a text-only result this tuple is empty. Each image includes its MIME type,
+dimensions and SHA-256 digest. Call `read()` to decode and verify the bytes.
+
+```python
+for image in result.generated_images:
+    data = image.read()
+    print(image.mime_type, image.width, image.height, len(data))
+```
+
+Treat the bytes as private customer content. The SDK masks the encoded data in
+model representations and JSON exports. Fetch the authenticated result again
+if you need the bytes later.

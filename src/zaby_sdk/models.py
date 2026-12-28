@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from .exceptions import AgentValidationError, RunStateError, ZabyError
+from .generated_images import GeneratedImage
 
 Environment = Literal["development", "staging", "production"]
 Visibility = Literal["PRIVATE", "TENANT_SHARED"]
@@ -198,6 +199,7 @@ class Usage(ResponseModel):
 
 
 class Run(ResponseModel):
+    generated_images: tuple[GeneratedImage, ...] = ()
     id: UUID
     agent_id: UUID
     version: str

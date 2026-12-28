@@ -10,6 +10,7 @@ from pydantic import AwareDatetime, BaseModel, Field
 from ._transport import Request, SyncTransport
 from .client import _settings
 from .exceptions import ConfigurationError
+from .generated_images import GeneratedImage
 
 
 class UserToken(BaseModel):
@@ -81,6 +82,7 @@ def create_user_token(
 
 
 class ExternalRun(BaseModel):
+    generated_images: tuple[GeneratedImage, ...] = ()
     run_id: UUID
     session_id: UUID
     status: str | None = None

@@ -6,6 +6,7 @@ from importlib.resources import files
 
 from .client import AsyncZaby, Zaby
 from .external_apps import ExternalApp, ExternalRun, UserToken, create_user_token
+from .generated_images import GeneratedImage
 from .knowledge import (
     GithubRepositoryConfig,
     KnowledgeBase,
@@ -112,6 +113,7 @@ __all__ = [
     "ExternalApp",
     "ExternalRun",
     "FieldMigration",
+    "GeneratedImage",
     "GithubRepositoryConfig",
     "KnowledgeBase",
     "KnowledgeConfig",
