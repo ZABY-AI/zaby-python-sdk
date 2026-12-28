@@ -5,7 +5,7 @@ from importlib.metadata import version
 from importlib.resources import files
 
 from .client import AsyncZaby, Zaby
-from .external_apps import UserToken, create_user_token
+from .external_apps import ExternalApp, ExternalRun, UserToken, create_user_token
 from .knowledge import (
     GithubRepositoryConfig,
     KnowledgeBase,
@@ -109,6 +109,8 @@ __all__ = [
     "CompoundFilter",
     "Deployment",
     "ExecutionConfig",
+    "ExternalApp",
+    "ExternalRun",
     "FieldMigration",
     "GithubRepositoryConfig",
     "KnowledgeBase",

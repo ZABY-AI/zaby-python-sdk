@@ -435,3 +435,37 @@ Send the token as a bearer on runtime requests. The grant also exposes
 `family_id` and `customer_id` as UUIDs. The default scope is `runtime:run`.
 The SDK generates one idempotency key per call and reuses it for automatic
 retries. Pass `idempotency_key` to retry the same issuance across calls.
+
+For a server-enabled external app, keep the runtime token on your backend.
+Use the same authenticated user ID across agents and a separate
+`external_session_id` for each agent conversation. Select the agent with
+the published `use_case_key` on each run.
+
+```python
+grant = create_user_token(
+    str(current_user.id),
+    channel="SERVER",
+    scopes=["runtime:run", "runtime:observe"],
+)
+```
+
+Issuing a token does not allocate a usage pack, enroll a worker, or grant
+access to attached resources.
+
+Use the same grant with multiple published routes. Each call starts a fresh
+session unless you provide an existing external session ID for that route.
+
+```python
+from zaby_sdk import ExternalApp
+
+app = ExternalApp(grant)
+for route in ("support", "research"):
+    run = app.start_run(route, "How do I renew my access?")
+    current = app.get_run(run.run_id)
+    print(current.status, current.output)
+```
+
+Runs are asynchronous. Poll `get_run` with a bounded timeout until the run
+completes, fails, pauses or is cancelled. To reconnect to a conversation,
+pass its stable `external_session_id`. For a retry of the same submission,
+reuse the original `idempotency_key` and session ID.
