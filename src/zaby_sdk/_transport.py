@@ -47,6 +47,7 @@ class Request:
     request_key: str | None = None
     deadline: float | None = None
     content: bytes | None = None
+    credential_header: str = "Authorization"
 
     @property
     def replayable(self) -> bool:
@@ -128,7 +129,11 @@ class _Transport:
             "params": {k: v for k, v in request.params.items() if v is not None},
             "headers": {
                 **request.headers,
-                "Authorization": f"Bearer {self._api_key}",
+                request.credential_header: (
+                    f"Bearer {self._api_key}"
+                    if request.credential_header == "Authorization"
+                    else self._api_key
+                ),
                 "Accept": request.headers.get("Accept", "application/json"),
             },
             "follow_redirects": False,

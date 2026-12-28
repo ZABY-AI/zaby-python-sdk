@@ -413,3 +413,25 @@ with Zaby() as client:
     run = client.runs.create(deployment, input="Look up value 7.")
     print(run.wait().output)
 ```
+
+## External App browser tokens
+
+On your backend set `ZABY_API_URL` (HTTPS origin), `ZABY_APP_PUBLIC_KEY` and
+`ZABY_PROVISIONING_CREDENTIAL`. Use the signed-in customer's stable ID and
+the exact registered browser origin. Keep the provisioning credential server-side.
+
+```python
+from zaby_sdk import create_user_token
+
+grant = create_user_token(
+    str(current_user.id),
+    origin="https://app.example.com",
+    scopes=["runtime:run", "runtime:observe"],
+)
+browser_response = grant.model_dump(mode="json", include={"token", "expires_at"})
+```
+
+Send the token as a bearer on runtime requests. The grant also exposes
+`family_id` and `customer_id` as UUIDs. The default scope is `runtime:run`.
+The SDK generates one idempotency key per call and reuses it for automatic
+retries. Pass `idempotency_key` to retry the same issuance across calls.

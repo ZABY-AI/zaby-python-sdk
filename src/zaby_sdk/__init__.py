@@ -5,6 +5,7 @@ from importlib.metadata import version
 from importlib.resources import files
 
 from .client import AsyncZaby, Zaby
+from .external_apps import UserToken, create_user_token
 from .knowledge import (
     GithubRepositoryConfig,
     KnowledgeBase,
@@ -155,6 +156,7 @@ __all__ = [
     "TableField",
     "TableFieldInput",
     "Usage",
+    "UserToken",
     "ValidationResult",
     "View",
     "ViewConfig",
@@ -163,4 +165,5 @@ __all__ = [
     "ViewSortField",
     "WorkspaceTableLimits",
     "Zaby",
+    "create_user_token",
 ]
