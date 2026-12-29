@@ -515,30 +515,30 @@ For a deployed agent, use an authenticated, stable `unique_id` on every call.
 Profiles stay separate by workspace, agent, API key lineage and user.
 
 ```python
-def turn(text, mode):
+def turn(text, **options):
     return client.runs.create(
-        deployment_id, input=text, unique_id="user-42", hot_profile=mode
+        deployment_id, input=text, unique_id="user-42", **options
     ).wait()
 
 
-turn("Reply OK.", "enable_persistent")
-turn("I'm building a dashboard. I use Rust.", "learn")
-reply = turn("What should I use for my next example?", "read")
+turn("Reply OK.", hot_profile="enable_persistent")
+turn("I'm building a dashboard. I use Rust.")
+reply = turn("What should I use for my next example?")
 # On withdrawal
-turn("Reply OK.", "forget")
+turn("Reply OK.", hot_profile="forget")
 ```
 
 For an external app, use a SERVER grant with `runtime:memory`, `runtime:run`
 and `runtime:observe`, active customer memory consent and a writable route.
 All authorized routes in that app share a customer's profile. Read-only
-routes can only use `read`. Wait for each run to finish before the next.
+routes automatically recall preferences and cannot update them. Wait for each run to finish before the next.
 
 ```python
 run = app.start_run("writer", "Reply OK.", hot_profile="enable_persistent")
 # After completion
-run = app.start_run("writer", "I am learning SQL.", hot_profile="learn")
+run = app.start_run("writer", "I am learning SQL.")
 # After completion
-reply = app.start_run("reader", "Suggest an exercise.", hot_profile="read")
+reply = app.start_run("reader", "Suggest an exercise.")
 ```
 
 Persistent profiles include the four presentation fields plus role,
@@ -550,9 +550,13 @@ A new supported statement replaces the previous value for that field.
 Ambiguous, temporary or quoted statements are skipped. No past messages,
 tool outputs or unrestricted biographical text are mined for preferences.
 
-Omit the option to skip the hot profile on a turn. Each call is an ordinary
-metered run. Keep explicit `Remember:` turns separate. External app history
-excludes profile-enabled turns. `forget` disables the profile and clears
+After persistent opt-in, omit `hot_profile` on ordinary text turns. The server
+recalls preferences and learns supported statements on eligible writable routes.
+Pass `hot_profile="read"` to recall without learning. Omitting the field never
+opts a user in or extends a legacy choice. Each call is an ordinary metered run.
+Keep explicit `Remember:` turns separate. External app history excludes explicit
+profile commands. Automatic turns stay in authorized same-session history for
+the current consent and opt-in. `forget` disables the profile and clears
 learned preferences. Explicit memories, app reports, chat history and
 usage receipts are separate. A model acknowledgment is not proof that a
 field was learned. Verify with a fresh read.
