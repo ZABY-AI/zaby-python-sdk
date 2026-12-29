@@ -8145,6 +8145,12 @@
             "maximum": 1000000,
             "minimum": 1
           },
+          "hotProfile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "objective": {
             "type": "string",
             "maxLength": 32768,
@@ -8153,6 +8159,14 @@
           "request_key": {
             "type": "string",
             "format": "uuid"
+          },
+          "uniqueId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128,
+            "minLength": 1
           },
           "workspace_id": {
             "type": "string",

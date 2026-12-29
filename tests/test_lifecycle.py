@@ -189,6 +189,7 @@ class Wire:
             response = self.run(draft=True, completed=True)
         elif path == f"/developer/v1/deployments/{DEPLOYMENT}/runs":
             assert body["objective"] == "Hello"
+            assert body.get("uniqueId") == getattr(self, "expected_user", None)
             response = self.run()
             status = 202
         elif path == f"/developer/v1/runs/{RUN}":
@@ -434,6 +435,8 @@ def test_pending_approval_is_observable_without_being_terminal():
 
 def test_sync_and_async_wait_return_pending_approval():
     class ApprovalWire(Wire):
+        expected_user = "test-user"
+
         def run(self, draft=False, completed=False):
             payload = super().run(draft, completed=False)
             if completed:
@@ -449,7 +452,7 @@ def test_sync_and_async_wait_return_pending_approval():
             http_client=http,
         ) as client,
     ):
-        handle = client.runs.create(DEPLOYMENT, input="Hello")
+        handle = client.runs.create(DEPLOYMENT, input="Hello", unique_id="test-user")
         assert handle.wait(timeout=1).pending_approval
 
     async def exercise_async():
@@ -462,7 +465,34 @@ def test_sync_and_async_wait_return_pending_approval():
                 http_client=http,
             ) as client,
         ):
-            handle = await client.runs.create(DEPLOYMENT, input="Hello")
+            handle = await client.runs.create(
+                DEPLOYMENT, input="Hello", unique_id="test-user"
+            )
             assert (await handle.wait(timeout=1)).pending_approval
 
     asyncio.run(exercise_async())
+
+
+def test_memory_user_validation():
+    import pytest
+
+    from zaby_sdk.resources import _run_input
+
+    assert _run_input("hello", 100, None) == {"objective": "hello", "budget_units": 100}
+    for bad in ("", " x", "x ", "a\nb", "猫" * 43):
+        with pytest.raises(ValueError):
+            _run_input("hello", 100, bad)
+
+
+def test_hot_profile_opt_in_is_scoped_to_named_users():
+    import pytest
+
+    from zaby_sdk.resources import _run_input
+
+    assert "hotProfile" not in _run_input("Hello", 100, "user")
+    for mode in ("enable", "enable_persistent", "learn", "read", "forget"):
+        assert _run_input("Hello", 100, "user", mode)["hotProfile"] == mode
+        with pytest.raises(ValueError):
+            _run_input("Hello", 100, None, mode)
+    with pytest.raises(ValueError):
+        _run_input("Hello", 100, "user", "all")

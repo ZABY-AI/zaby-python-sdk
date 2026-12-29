@@ -455,12 +455,43 @@ class AsyncRunHandle:
         return self.record
 
 
+def _run_input(
+    input: str, budget_units: int, unique_id: str | None, hot_profile: str | None = None
+) -> dict[str, Any]:
+    body: dict[str, Any] = {"objective": input, "budget_units": budget_units}
+    if unique_id is not None:
+        if (
+            not isinstance(unique_id, str)
+            or not unique_id
+            or len(unique_id.encode("utf-8")) > 128
+            or unique_id.strip() != unique_id
+            or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in unique_id)
+        ):
+            raise ValueError("Invalid unique_id")
+        body["uniqueId"] = unique_id
+    if hot_profile is not None:
+        if unique_id is None or hot_profile not in (
+            "enable",
+            "enable_persistent",
+            "learn",
+            "read",
+            "forget",
+        ):
+            raise ValueError(
+                "hot_profile requires unique_id and enable, enable_persistent, learn, read or forget"
+            )
+        body["hotProfile"] = hot_profile
+    return body
+
+
 class Runs(_Sync):
     def create(
         self,
         deployment_id: ID,
         *,
         input: str,
+        unique_id: str | None = None,
+        hot_profile: str | None = None,
         budget_units: int = 100,
         idempotency_key: ID | None = None,
     ) -> RunHandle:
@@ -468,7 +499,7 @@ class Runs(_Sync):
             self._requests.mutate(
                 "POST",
                 f"{_deployment(deployment_id)}/runs",
-                {"objective": input, "budget_units": budget_units},
+                _run_input(input, budget_units, unique_id, hot_profile),
                 idempotency_key,
             ),
             Run,
@@ -587,6 +618,8 @@ class AsyncRuns(_Async):
         deployment_id: ID,
         *,
         input: str,
+        unique_id: str | None = None,
+        hot_profile: str | None = None,
         budget_units: int = 100,
         idempotency_key: ID | None = None,
     ) -> AsyncRunHandle:
@@ -594,7 +627,7 @@ class AsyncRuns(_Async):
             self._requests.mutate(
                 "POST",
                 f"{_deployment(deployment_id)}/runs",
-                {"objective": input, "budget_units": budget_units},
+                _run_input(input, budget_units, unique_id, hot_profile),
                 idempotency_key,
             ),
             Run,
@@ -877,6 +910,8 @@ class Agents(_Sync):
         *,
         input: str,
         environment: Environment = "production",
+        unique_id: str | None = None,
+        hot_profile: str | None = None,
         budget_units: int = 100,
         idempotency_key: ID | None = None,
         timeout: float = 300,
@@ -892,6 +927,8 @@ class Agents(_Sync):
         return self._runs.create(
             deployment.id,
             input=input,
+            unique_id=unique_id,
+            hot_profile=hot_profile,
             budget_units=budget_units,
             idempotency_key=idempotency_key,
         ).wait(timeout=timeout)
@@ -1057,6 +1094,8 @@ class AsyncAgents(_Async):
         *,
         input: str,
         environment: Environment = "production",
+        unique_id: str | None = None,
+        hot_profile: str | None = None,
         budget_units: int = 100,
         idempotency_key: ID | None = None,
         timeout: float = 300,
@@ -1072,6 +1111,8 @@ class AsyncAgents(_Async):
         run = await self._runs.create(
             deployment.id,
             input=input,
+            unique_id=unique_id,
+            hot_profile=hot_profile,
             budget_units=budget_units,
             idempotency_key=idempotency_key,
         )

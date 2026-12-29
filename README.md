@@ -485,3 +485,74 @@ for image in result.generated_images:
 Treat the bytes as private customer content. The SDK masks the encoded data in
 model representations and JSON exports. Fetch the authenticated result again
 if you need the bytes later.
+
+### Cross-session memory
+
+For a deployed text agent, including one with authorized MCP reads and a knowledge base, start the input with `Remember: ` and a fact of at most 1,024 bytes. Use the same agent on later runs. Supply a stable, opaque `unique_id` from your authenticated backend for **every** request when serving multiple users. Omitting it shares the default memory for that agent and key. Use **Rotate** on the existing key to keep its memory across replacements. Creating an independent key starts a separate scope, even under the same name. The server still checks the current key and resource grants on each request. Keep save requests separate from tool requests. Include MCP argument values in the current message because saved facts cannot supply them. The JSON request field is `uniqueId`.
+
+```python
+client.runs.create(
+    deployment_id, input="Remember: my preferred color is green", unique_id="user-42"
+).wait()
+reply = client.runs.create(
+    deployment_id, input="What color do I prefer?", unique_id="user-42"
+).wait()
+```
+
+External apps use the customer identity on the app grant across agents. A server grant on a write-enabled route can submit a consented field in the published schema with
+`customer_report={"field": "qa_marker", "value": {"value": "CEDAR-7182", "unit": None}}`
+on `start_run`. Later sessions on read-enabled routes can use that profile. A chat message alone does not write a field.
+
+### Automatic customer profiles
+
+Use a trusted backend to collect opt-in for the fields, retention and sharing
+described below. Send `enable_persistent` once after opt-in. The choice and
+learned fields have no automatic expiry. A new enable request resets the
+profile. The legacy `enable` still covers only language, tone, verbosity and
+format for 24 hours. Existing decisions are never extended automatically.
+
+For a deployed agent, use an authenticated, stable `unique_id` on every call.
+Profiles stay separate by workspace, agent, API key lineage and user.
+
+```python
+def turn(text, mode):
+    return client.runs.create(
+        deployment_id, input=text, unique_id="user-42", hot_profile=mode
+    ).wait()
+
+
+turn("Reply OK.", "enable_persistent")
+turn("I'm building a dashboard. I use Rust.", "learn")
+reply = turn("What should I use for my next example?", "read")
+# On withdrawal
+turn("Reply OK.", "forget")
+```
+
+For an external app, use a SERVER grant with `runtime:memory`, `runtime:run`
+and `runtime:observe`, active customer memory consent and a writable route.
+All authorized routes in that app share a customer's profile. Read-only
+routes can only use `read`. Wait for each run to finish before the next.
+
+```python
+run = app.start_run("writer", "Reply OK.", hot_profile="enable_persistent")
+# After completion
+run = app.start_run("writer", "I am learning SQL.", hot_profile="learn")
+# After completion
+reply = app.start_run("reader", "Suggest an exercise.", hot_profile="read")
+```
+
+Persistent profiles include the four presentation fields plus role,
+technology, project type, learning goal, experience level, example style
+and measurement units. Learning uses a limited vocabulary of direct,
+first-person English statements. For example, “I work as a teacher”,
+“I prefer practical examples” and “I use metric units” are supported.
+A new supported statement replaces the previous value for that field.
+Ambiguous, temporary or quoted statements are skipped. No past messages,
+tool outputs or unrestricted biographical text are mined for preferences.
+
+Omit the option to skip the hot profile on a turn. Each call is an ordinary
+metered run. Keep explicit `Remember:` turns separate. External app history
+excludes profile-enabled turns. `forget` disables the profile and clears
+learned preferences. Explicit memories, app reports, chat history and
+usage receipts are separate. A model acknowledgment is not proof that a
+field was learned. Verify with a fresh read.

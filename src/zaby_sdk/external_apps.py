@@ -115,9 +115,19 @@ class ExternalApp:
         text: str,
         *,
         external_session_id: str | None = None,
+        hot_profile: str | None = None,
+        customer_report: dict[str, object] | None = None,
+        memory_scope: dict[str, str] | None = None,
         idempotency_key: str | None = None,
     ) -> ExternalRun:
         """Start a fresh session by default. Reuse both IDs when retrying a submission."""
+        if hot_profile is not None and (
+            hot_profile
+            not in ("enable", "enable_persistent", "learn", "read", "forget")
+            or customer_report is not None
+            or memory_scope is not None
+        ):
+            raise ValueError("Invalid hot_profile mode or conflicting memory input")
         if not use_case_key.strip() or not text.strip():
             raise ValueError("use_case_key and text are required")
         key = idempotency_key if idempotency_key is not None else str(uuid4())
@@ -134,6 +144,17 @@ class ExternalApp:
                     "use_case_key": use_case_key,
                     "external_session_id": session,
                     "input": {"text": text},
+                    **({"hot_profile": hot_profile} if hot_profile is not None else {}),
+                    **(
+                        {"customer_report": customer_report}
+                        if customer_report is not None
+                        else {}
+                    ),
+                    **(
+                        {"memory_scope": memory_scope}
+                        if memory_scope is not None
+                        else {}
+                    ),
                 },
             )
         )

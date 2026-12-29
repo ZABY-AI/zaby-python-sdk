@@ -93,7 +93,15 @@ def test_server_rotation(monkeypatch):
             assert request.url.path == path
             body = json.loads(request.content)
             assert body["input"] == {"text": "hello"}
-            assert body["use_case_key"] == ("docs", "tools")[len(sessions)]
+            assert body["use_case_key"] == ("docs", "tools", "writer")[len(sessions)]
+            if sessions:
+                assert "customer_report" not in body
+                assert body["hot_profile"] == (
+                    "read" if len(sessions) == 1 else "enable_persistent"
+                )
+            else:
+                assert body["customer_report"] == report
+                assert "hot_profile" not in body
             sessions.append(body["external_session_id"])
             assert request.headers["idempotency-key"] == sessions[-1]
             return httpx.Response(
@@ -120,7 +128,13 @@ def test_server_rotation(monkeypatch):
         }
     )
     app = ExternalApp(grant, public_key="app42", base_url="https://api.test")
-    for route in ("docs", "tools"):
-        result = app.start_run(route, "hello")
+    report = {"field": "label", "value": {"value": "violet", "unit": None}}
+    for route in ("docs", "tools", "writer"):
+        result = app.start_run(
+            route,
+            "hello",
+            hot_profile={"tools": "read", "writer": "enable_persistent"}.get(route),
+            customer_report=report if route == "docs" else None,
+        )
         assert app.get_run(result.run_id).output == "ok"
-    assert len(set(sessions)) == 2
+    assert len(set(sessions)) == 3
