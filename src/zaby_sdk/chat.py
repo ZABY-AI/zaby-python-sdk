@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator, Iterator, Sequence
 from contextlib import asynccontextmanager, contextmanager
 from typing import Any
 from urllib.parse import quote
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 
@@ -32,6 +32,7 @@ def _chat_request(
     tools: list[dict[str, Any]] | None,
     tool_choice: str | dict[str, Any] | None,
     max_completion_tokens: int | None,
+    mcp_credentials: dict[str, dict[str, str]] | None = None,
 ) -> Request:
     key = idempotency_key if idempotency_key is not None else str(uuid4())
     if not key.strip():
@@ -43,6 +44,30 @@ def _chat_request(
         else list(messages),
         "stream": stream,
     }
+    if mcp_credentials is not None:
+        if not isinstance(mcp_credentials, dict) or not 1 <= len(mcp_credentials) <= 64:
+            raise ValueError("Expected 1 to 64 MCP installation credentials")
+        credentials = {}
+        for installation, entry in mcp_credentials.items():
+            try:
+                uid = UUID(str(installation))
+            except ValueError:
+                raise ValueError("Invalid MCP installation ID") from None
+            if not uid.int or str(uid) in credentials:
+                raise ValueError("Invalid or repeated MCP installation ID")
+            if not isinstance(entry, dict) or set(entry) != {"bearer_token"}:
+                raise ValueError("Expected a bearer_token per installation")
+            token = entry["bearer_token"]
+            if (
+                not isinstance(token, str)
+                or not 1 <= len(token) <= 8192
+                or token.startswith("zk_")
+                or not all(33 <= ord(ch) <= 126 for ch in token)
+                or (idempotency_key is not None and token in key)
+            ):
+                raise ValueError("Invalid MCP bearer token")
+            credentials[str(uid)] = {"bearer_token": token}
+        body["mcp_credentials"] = credentials
     if tools is not None:
         body["tools"] = tools
     if tool_choice is not None:
@@ -63,7 +88,9 @@ def _chat_request(
     )
 
 
-def _chunk(event: SSEEvent, secret: str, request_key: str | None) -> ChatChunk | None:
+def _chunk(
+    event: SSEEvent, secret: str, request_key: str | None, *, sensitive: bool = False
+) -> ChatChunk | None:
     if not event.data:
         return None
     try:
@@ -73,7 +100,9 @@ def _chunk(event: SSEEvent, secret: str, request_key: str | None) -> ChatChunk |
             "Invalid OpenAI-compatible stream data", request_key=request_key
         ) from None
     if isinstance(payload, dict) and "error" in payload:
-        raise error_from_payload(500, payload, secret=secret, request_key=request_key)
+        raise error_from_payload(
+            500, {} if sensitive else payload, secret=secret, request_key=request_key
+        )
     return parse_model(ChatChunk, payload, request_key=request_key)
 
 
@@ -121,6 +150,7 @@ class Chat:
         tools: list[dict[str, Any]] | None = None,
         tool_choice: str | dict[str, Any] | None = None,
         max_completion_tokens: int | None = None,
+        mcp_credentials: dict[str, dict[str, str]] | None = None,
     ) -> ChatCompletion:
         request = _chat_request(
             model,
@@ -130,6 +160,7 @@ class Chat:
             tools=tools,
             tool_choice=tool_choice,
             max_completion_tokens=max_completion_tokens,
+            mcp_credentials=mcp_credentials,
         )
         return self._transport.request(request, ChatCompletion)
 
@@ -143,6 +174,7 @@ class Chat:
         tools: list[dict[str, Any]] | None = None,
         tool_choice: str | dict[str, Any] | None = None,
         max_completion_tokens: int | None = None,
+        mcp_credentials: dict[str, dict[str, str]] | None = None,
     ) -> Iterator[Iterator[ChatChunk]]:
         request = _chat_request(
             model,
@@ -152,6 +184,7 @@ class Chat:
             tools=tools,
             tool_choice=tool_choice,
             max_completion_tokens=max_completion_tokens,
+            mcp_credentials=mcp_credentials,
         )
         transport = self._transport
         request = transport.bounded(request)
@@ -181,7 +214,10 @@ class Chat:
                                     return
                                 if (
                                     chunk := _chunk(
-                                        event, transport._api_key, request.request_key
+                                        event,
+                                        transport._api_key,
+                                        request.request_key,
+                                        sensitive=mcp_credentials is not None,
                                     )
                                 ) is not None:
                                     yield chunk
@@ -216,6 +252,7 @@ class AsyncChat:
         tools: list[dict[str, Any]] | None = None,
         tool_choice: str | dict[str, Any] | None = None,
         max_completion_tokens: int | None = None,
+        mcp_credentials: dict[str, dict[str, str]] | None = None,
     ) -> ChatCompletion:
         request = _chat_request(
             model,
@@ -225,6 +262,7 @@ class AsyncChat:
             tools=tools,
             tool_choice=tool_choice,
             max_completion_tokens=max_completion_tokens,
+            mcp_credentials=mcp_credentials,
         )
         return await self._transport.request(request, ChatCompletion)
 
@@ -238,6 +276,7 @@ class AsyncChat:
         tools: list[dict[str, Any]] | None = None,
         tool_choice: str | dict[str, Any] | None = None,
         max_completion_tokens: int | None = None,
+        mcp_credentials: dict[str, dict[str, str]] | None = None,
     ) -> AsyncIterator[AsyncIterator[ChatChunk]]:
         request = _chat_request(
             model,
@@ -247,6 +286,7 @@ class AsyncChat:
             tools=tools,
             tool_choice=tool_choice,
             max_completion_tokens=max_completion_tokens,
+            mcp_credentials=mcp_credentials,
         )
         transport = self._transport
         request = transport.bounded(request)
@@ -276,7 +316,10 @@ class AsyncChat:
                                     return
                                 if (
                                     chunk := _chunk(
-                                        event, transport._api_key, request.request_key
+                                        event,
+                                        transport._api_key,
+                                        request.request_key,
+                                        sensitive=mcp_credentials is not None,
                                     )
                                 ) is not None:
                                     yield chunk

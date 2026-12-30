@@ -42,7 +42,7 @@ class Request:
     method: str
     path: str
     params: dict[str, Any] = field(default_factory=dict)
-    body: dict[str, Any] | None = None
+    body: dict[str, Any] | None = field(default=None, repr=False)
     headers: dict[str, str] = field(default_factory=dict)
     request_key: str | None = None
     deadline: float | None = None
@@ -90,6 +90,7 @@ def error_from_payload(
     payload: Any,
     *,
     secret: str,
+    redactions: tuple[str, ...] = (),
     request_key: str | None = None,
     request_id: str | None = None,
     delay: float | None = None,
@@ -102,7 +103,11 @@ def error_from_payload(
     reqid = root.get("request_id") or request_id
 
     def safe(value: Any) -> str | None:
-        return value.replace(secret, "[redacted]") if isinstance(value, str) else None
+        if not isinstance(value, str):
+            return None
+        for token in (secret, *redactions):
+            value = value.replace(token, "[redacted]")
+        return value
 
     return _ERRORS.get(status, APIError)(
         safe(message) or f"Zaby API request failed ({status})",
@@ -155,6 +160,12 @@ class _Transport:
             response.status_code,
             payload,
             secret=self._api_key,
+            redactions=tuple(
+                entry["bearer_token"]
+                for entry in (request.body or {}).get("mcp_credentials", {}).values()
+            )
+            if request.path == "/zaby-api/v1/chat/completions"
+            else (),
             request_key=request.request_key,
             request_id=response.headers.get("x-request-id"),
             delay=retry_after(response),

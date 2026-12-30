@@ -560,3 +560,24 @@ the current consent and opt-in. `forget` disables the profile and clears
 learned preferences. Explicit memories, app reports, chat history and
 usage receipts are separate. A model acknowledgment is not proof that a
 field was learned. Verify with a fresh read.
+
+### Runtime MCP credentials
+
+On a deployed agent configured for runtime bearer authentication, pass the
+installation ID and the caller's raw token on each chat request. Keep your
+Zaby API key separate. The same option works with async and streaming chat.
+
+```python
+import os
+
+response = client.chat.create(
+    "agent:my-agent",
+    "Look up my learner context.",
+    mcp_credentials={
+        os.environ["MCP_INSTALLATION_ID"]: {"bearer_token": os.environ["MCP_TOKEN"]}
+    },
+)
+```
+
+Use this only for trusted installations. Never include tokens in prompts,
+idempotency keys or logs.
